@@ -28,3 +28,136 @@
 .published-content-section .button{margin-top:12px}
 .published footer{width:100%;max-width:850px;margin:0 auto}
 @media(max-width:600px){.section-edit-card{padding:10px}.canvas-content-section{margin-top:40px}.published-hero{padding:65px 0 45px}.published-content-section{padding:38px 0}.preview-note{display:none}}
+
+
+/* Sitee — Figma homepage implementation */
+@import url('https://fonts.googleapis.com/css2?family=Domine:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+:root{font-family:Inter,sans-serif;color:#101510;background:#fff}
+.app-shell{background:#fff}
+.ownership{height:50px;background:#fff;color:#008fe8;font-size:13px;font-weight:600;letter-spacing:.01em}
+.ownership .mini-mark{width:22px;height:22px;background:#044a00;color:#a8ffa4;border-radius:6px;font-size:15px}
+.ownership-dot{color:#044a00}
+.topbar{height:105px;background:rgba(255,255,255,.94);padding:0 clamp(24px,5vw,64px);border-bottom:1px solid rgba(0,0,0,.12);backdrop-filter:blur(18px)}
+.brand{gap:14px;font-family:Figtree,sans-serif;font-size:38px;font-weight:800;letter-spacing:-1.8px;color:#050805}
+.brand-mark{width:58px;height:58px;background:transparent;border-radius:0;color:#000;font-size:0}
+.brand-mark:before{content:"";display:block;width:44px;height:44px;background:#050805;clip-path:polygon(0 0,100% 0,100% 32%,33% 32%,33% 100%,0 100%)}
+.public-nav{gap:38px;font-family:Inter,sans-serif;font-size:14px}
+.public-nav>a{display:none}
+.public-nav .text-button{font-size:14px;color:#111}
+.public-nav .button{min-height:45px;padding:0 24px;border-radius:999px}
+.hero{min-height:685px;height:685px;grid-template-columns: minmax(360px,.82fr) minmax(480px,1.18fr);gap:26px;padding:0 clamp(36px,6vw,77px);background:#044a00;border-radius:0;overflow:hidden}
+.hero-copy{max-width:440px;margin-top:-8px}
+.hero .eyebrow{color:#a8ffa4;font-size:10px;letter-spacing:.19em;margin-bottom:28px}
+.hero h1{font-family:Domine,Georgia,serif;font-weight:400;color:#a8ffa4;font-size:clamp(42px,4vw,54px);line-height:1.22;letter-spacing:-.055em;max-width:440px;margin:0}
+.hero-sub{font-family:Inter,sans-serif;color:#e3f3df;font-size:15px;line-height:1.75;max-width:390px;margin:24px 0 30px}
+.hero-actions{gap:12px}
+.hero-actions .button{height:65px;min-width:214px;border-radius:999px;font-family:Domine,Georgia,serif;font-size:18px;font-weight:500;justify-content:space-between;padding:0 24px}
+.button-register{background:#a8ffa4;color:#044a00}
+.button-signin{background:#c9d0ff;color:#6277ff}
+.hero-art{min-height:398px;align-self:center;z-index:1}
+.figma-browser{width:min(100%,600px);height:398px;background:#fff;border-radius:25px;padding:22px;box-shadow:0 28px 70px #001b001f;transform:translateY(-2px)}
+.figma-browser-nav{height:66px;border-radius:100px;background:#f0f1f0;display:flex;align-items:center;gap:25px;padding:0 26px;color:#656b65;font-size:11px}
+.figma-browser-nav b{font-size:15px;color:#111;margin-right:auto}
+.figma-browser-nav button{background:#62ad06;color:#fff;border-radius:100px;padding:11px 17px;font-size:10px}
+.figma-browser-page{height:264px;margin-top:17px;border-radius:25px;background:#f2f2ef;display:grid;grid-template-columns:1fr .9fr;align-items:center;padding:24px;gap:14px}
+.figma-browser-copy small{font-size:9px;letter-spacing:.14em;color:#888}
+.figma-browser-copy h2{font-family:Domine,Georgia,serif;font-size:clamp(23px,2.3vw,31px);font-weight:500;line-height:1.15;letter-spacing:-.05em;margin:14px 0}
+.figma-browser-copy h2 i{color:#607b54;font-weight:400}
+.figma-browser-copy p{font-size:10px;color:#777;margin:0 0 20px}
+.figma-browser-copy>div{display:flex;gap:8px}
+.figma-browser-copy>div span{display:inline-flex;align-items:center;gap:7px;background:#62ad06;color:#fff;border-radius:100px;padding:10px 13px;font-size:9px}
+.figma-browser-copy>div span+span{background:#fffebe;color:#4e522b}
+.figma-browser-image{height:198px;border-radius:25px;background:#d5e4ce;position:relative;overflow:hidden}
+.figma-browser-image span{position:absolute;width:68px;height:68px;border-radius:50%;background:#fff3bd;right:22px;top:20px}
+.figma-browser-image i,.figma-browser-image b{position:absolute;display:block;width:150%;height:100px;left:-20%;bottom:-48px;background:#83aa6e;border-radius:50%}
+.figma-browser-image b{bottom:-66px;left:20%;background:#adc99b}
+.hero-mark{position:absolute;z-index:0;pointer-events:none}
+.sitee-glyph{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:3px;transform:rotate(-35deg)}
+.sitee-glyph i{display:block;background:#f7f7eb}
+.sitee-glyph i:nth-child(1){grid-column:1/3;border-radius:50px 50px 8px 8px}
+.sitee-glyph i:nth-child(2){grid-column:1;grid-row:2;border-radius:8px 50px 50px 50px}
+.sitee-glyph i:nth-child(3){grid-column:2;grid-row:2/4;border-radius:8px 50px 50px 8px}
+.sitee-glyph i:nth-child(4){grid-column:1;grid-row:3;border-radius:50px 8px 8px 50px}
+.mark-one{width:210px;height:200px;left:14%;top:46%;opacity:.11;transform:rotate(30deg)}
+.mark-two{width:145px;height:140px;right:2%;bottom:-3%;opacity:.4;transform:rotate(-65deg)}
+.mark-three{width:215px;height:205px;left:15%;top:18%;opacity:.5;transform:rotate(-45deg)}
+.mark-four{width:198px;height:190px;right:10%;top:28%;opacity:.75;transform:rotate(-50deg)}
+.scroll-cue{left:clamp(36px,6vw,77px);bottom:22px;color:#d4e8ce;font-size:10px;z-index:2}
+.scroll-cue span{background:#a8ffa4}
+.responsive-section{min-height:850px;background:#b7f2d7;padding:95px clamp(36px,6vw,77px);grid-template-columns:.9fr 1.1fr;gap:5%;overflow:hidden}
+.section-copy{align-self:start;max-width:570px}
+.responsive-section .eyebrow{color:#00a85c}
+.section-copy h2{font-family:Inter,sans-serif;font-weight:500;color:#00a85c;font-size:clamp(58px,6vw,78px);line-height:1.05;letter-spacing:-.07em;margin:0 0 40px}
+.section-copy>p:not(.eyebrow){font-family:Inter,sans-serif;color:#6277ff;font-size:clamp(23px,3.3vw,40px);line-height:1.35;letter-spacing:-.04em;max-width:565px}
+.design-device-stage{height:570px;align-self:center}
+.design-device{background:#fff;border:9px solid #202820;border-radius:22px;box-shadow:0 28px 70px #17462c22;overflow:hidden;position:absolute}
+.design-device.desktop-device{width:82%;height:360px;left:3%;top:45px}
+.design-device.tablet-device{width:43%;height:290px;right:0;bottom:20px;border-width:8px}
+.design-device.phone-device{width:23%;height:245px;left:0;bottom:0;border-width:7px;border-radius:28px}
+.design-device .device-top{height:22px;background:#f4f5f1}
+.design-device-content{height:calc(100% - 22px);background:#eff4e9;position:relative;padding:30px;overflow:hidden}
+.design-device-content b{font-family:Domine,serif;font-size:clamp(20px,3vw,38px);line-height:1.05;letter-spacing:-.05em;position:relative;z-index:1;color:#044a00}
+.design-device-content span{position:absolute;width:38%;height:75%;right:8%;bottom:-12%;border-radius:100px 100px 8px 8px;background:#9bc68a}
+.tablet-device .design-device-content{padding:22px}
+.tablet-device .design-device-content b{font-size:25px}
+.phone-device .design-device-content{padding:22px 12px}
+.phone-device .design-device-content b{font-size:15px}
+.phone-notch{height:9px;width:54px;background:#202820;border-radius:0 0 10px 10px;position:absolute;z-index:2;left:calc(50% - 27px)}
+.footer{background:#044a00;color:#d8ead3;border:0;padding:28px clamp(24px,6vw,77px)}
+.footer b{color:#a8ffa4}
+@media(max-width:900px){
+ .hero{height:auto;min-height:940px;grid-template-columns:1fr;padding:70px 7vw 90px;gap:24px}
+ .hero-copy{max-width:650px}
+ .hero-art{width:100%;min-height:390px}
+ .figma-browser{margin:auto}
+ .mark-one{left:60%;top:5%}.mark-two{right:0;bottom:4%}
+ .responsive-section{grid-template-columns:1fr;min-height:0;padding:85px 7vw}
+ .design-device-stage{width:100%;max-width:680px;margin:0 auto}
+}
+@media(max-width:600px){
+ .ownership{height:42px;font-size:10px}
+ .topbar{height:78px;padding:0 20px}
+ .brand{font-size:30px;gap:9px}
+ .brand-mark{width:42px;height:42px}
+ .brand-mark:before{width:34px;height:34px}
+ .public-nav{gap:14px}
+ .public-nav .text-button{font-size:12px}
+ .public-nav .button{min-height:38px;padding:0 13px;font-size:11px}
+ .hero{min-height:0;padding:65px 23px 70px;gap:20px}
+ .hero h1{font-size:clamp(39px,11vw,49px);max-width:360px}
+ .hero-sub{font-size:13px;max-width:340px}
+ .hero-actions{flex-direction:column;max-width:230px}
+ .hero-actions .button{width:100%;height:56px;min-width:0;font-size:16px}
+ .hero-art{min-height:260px;margin:10px -8px 0}
+ .figma-browser{height:260px;padding:10px;border-radius:17px}
+ .figma-browser-nav{height:40px;padding:0 10px;gap:10px;font-size:8px}
+ .figma-browser-nav b{font-size:10px}
+ .figma-browser-nav button{font-size:8px;padding:8px}
+ .figma-browser-page{height:190px;margin-top:10px;padding:12px;gap:8px;border-radius:13px}
+ .figma-browser-copy small{font-size:6px}
+ .figma-browser-copy h2{font-size:18px;margin:8px 0}
+ .figma-browser-copy p{font-size:7px;margin-bottom:10px}
+ .figma-browser-copy>div span{font-size:7px;padding:7px}
+ .figma-browser-image{height:145px;border-radius:13px}
+ .figma-browser-image span{width:35px;height:35px}
+ .mark-one{width:100px;height:96px;left:55%;top:4%}
+ .mark-two{width:75px;height:72px;right:-2%;bottom:0}
+ .mark-three{width:110px;height:105px;left:3%;top:15%}
+ .mark-four{width:100px;height:96px;right:5%;top:30%}
+ .scroll-cue{left:23px;bottom:20px}
+ .responsive-section{padding:72px 23px}
+ .section-copy h2{font-size:58px;margin-bottom:25px}
+ .section-copy>p:not(.eyebrow){font-size:24px}
+ .design-device-stage{height:330px}
+ .design-device.desktop-device{height:220px;top:15px}
+ .design-device.tablet-device{height:180px;bottom:8px}
+ .design-device.phone-device{height:155px;bottom:0}
+ .design-device-content{padding:15px}
+ .design-device-content b{font-size:19px}
+ .tablet-device .design-device-content{padding:12px}
+ .tablet-device .design-device-content b{font-size:14px}
+ .phone-device .design-device-content{padding:17px 8px}
+ .phone-device .design-device-content b{font-size:10px}
+ .footer{padding:22px;gap:12px}
+ .footer span:nth-child(2){display:none}
+}
