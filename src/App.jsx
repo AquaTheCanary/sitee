@@ -72,16 +72,19 @@ function App() {
     const path = window.location.pathname;
     const hostname = window.location.hostname.toLowerCase();
     const siteeBases = ["my-sitee-site.cc.cd", "sitee-site.cc.cd"];
+    const appHosts = [...siteeBases, "sitee.cc.cd"].flatMap(base => [base, "www." + base]);
     const isPublishedSubdomain = siteeBases.some(base => hostname.endsWith("." + base) && hostname !== "www." + base);
-    const isSiteeBase = siteeBases.some(base => hostname === base || hostname === "www." + base);
+    const isSiteeBase = appHosts.includes(hostname);
     const isCustomDomain = !isSiteeBase && !isPublishedSubdomain && !hostname.endsWith(".vercel.app") && !hostname.endsWith(".localhost");
-    if (path.startsWith("/s/") || isPublishedSubdomain || isCustomDomain) setView("published");
-    else if (path === "/login") { setAuthMode("login"); setView("auth"); }
+    // App routes always win over custom-domain publishing. This prevents the
+    // dashboard from being mistaken for a published website on an unrecognised host.
+    if (path === "/login") { setAuthMode("login"); setView("auth"); }
     else if (path === "/register") { setAuthMode("register"); setView("auth"); }
     else if (path === "/privacy") setView("privacy");
     else if (path === "/terms") setView("terms");
     else if (path === "/dashboard") setView("dashboard");
     else if (path === "/editor") setView("editor");
+    else if (path.startsWith("/s/") || isPublishedSubdomain || (isCustomDomain && path === "/")) setView("published");
   }, []);
 
   useEffect(() => {
@@ -217,7 +220,7 @@ function App() {
         else setError("This website could not be found.");
         return;
       }
-      if (!["my-sitee-site.cc.cd", "sitee-site.cc.cd", "www.my-sitee-site.cc.cd", "www.sitee-site.cc.cd"].includes(host) && !host.endsWith(".vercel.app")) {
+      if (!["my-sitee-site.cc.cd", "sitee-site.cc.cd", "www.my-sitee-site.cc.cd", "www.sitee-site.cc.cd", "sitee.cc.cd", "www.sitee.cc.cd"].includes(host) && !host.endsWith(".vercel.app")) {
         const mapping = await getDoc(doc(db, "publicSites", "domain-" + host));
         if (mapping.exists()) {
           const mappedSlug = mapping.data().slug;
