@@ -70,7 +70,9 @@ function App() {
 
   useEffect(() => {
     const path = window.location.pathname;
-    if (path.startsWith("/s/")) setView("published");
+    const hostname = window.location.hostname.toLowerCase();
+    const isPublishedSubdomain = hostname.endsWith(".sitee.cc.cd") && hostname !== "www.sitee.cc.cd";
+    if (path.startsWith("/s/") || isPublishedSubdomain) setView("published");
     else if (path === "/login") { setAuthMode("login"); setView("auth"); }
     else if (path === "/register") { setAuthMode("register"); setView("auth"); }
     else if (path === "/privacy") setView("privacy");
@@ -187,8 +189,11 @@ function App() {
 
   const editSite = (site) => { setActiveSite(site); go("editor"); };
   const openPublished = async () => {
-    const slug = window.location.pathname.split("/")[2];
-    if (!slug || !db) return;
+    const pathSlug = window.location.pathname.startsWith("/s/") ? window.location.pathname.split("/")[2] : "";
+    const host = window.location.hostname.toLowerCase();
+    const hostSlug = host.endsWith(".sitee.cc.cd") && host !== "www.sitee.cc.cd" ? host.slice(0, -".sitee.cc.cd".length) : "";
+    const slug = pathSlug || hostSlug;
+    if (!slug || !db) { setError("This website address is not configured yet."); return; }
     try {
       const { getDoc } = await import("firebase/firestore");
       const snap = await getDoc(doc(db, "publicSites", slug));
@@ -312,13 +317,16 @@ function Landing({go,setAuthMode}) {
 }
 
 function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setPreview,go}) {
+  const [panelMode,setPanelMode]=useState("visual");
+  const [customDomain,setCustomDomain]=useState(site.customDomain||"");
+
   const content=site.content||starter;
   const sections=content.sections||starter.sections;
   const patch=(key,value)=>setSite(s=>({...s,content:{...(s.content||starter),[key]:value}}));
   const patchSection=(id,key,value)=>patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
   const addSection=(type)=>patch("sections",[...sections,{id:crypto.randomUUID(),type,heading:type==="features"?"What makes us different":type==="image"?"A closer look":type==="cta"?"Ready to get started?":type==="contact"?"Let’s talk":"A little more about us",body:type==="features"?"A few reasons to choose us.":type==="image"?"Add a short caption to your image.":type==="cta"?"Tell visitors what to do next.":type==="contact"?"We’d love to hear from you.":"Add your own words here.",imageUrl:"",items:["Thoughtful approach","Made around you","Here when you need us"],button:"Get in touch",link:"#"}]);
   const moveSection=(index,direction)=>{const next=[...sections],target=index+direction;if(target<0||target>=next.length)return;[next[index],next[target]]=[next[target],next[index]];patch("sections",next);};
-  const save=()=>saveSite({name:site.name,slug:site.slug,content:{...content,sections}});
+  const save=()=>saveSite({name:site.name,slug:site.slug,customDomain:customDomain.trim().toLowerCase(),content:{...content,sections}});
   const renderSection=(section)=> <section className={"builder-page-section builder-"+section.type} key={section.id} style={{borderColor:content.accent}}>
     {section.type==="image"&&section.imageUrl&&<img className="builder-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
     <div className="builder-section-inner"><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":section.type==="cta"?"NEXT STEP":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
@@ -329,6 +337,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
     <div className="editor-bar"><button className="back-link" onClick={()=>go("dashboard")}><ArrowLeft size={16}/> Dashboard</button><input className="site-name-input" aria-label="Website name" value={site.name} onChange={e=>setSite(s=>({...s,name:e.target.value}))}/><div className="editor-actions"><span className="save-state">{saved?<><Check size={14}/> Saved</>:"Unsaved changes"}</span><button className="button button-light small" onClick={save} disabled={busy}><Save size={15}/> Save</button><button className="button button-dark small" onClick={publishSite} disabled={busy}>{busy?"Publishing…":"Publish"} <ArrowRight size={15}/></button></div></div>
     <div className="editor-workspace">
       <aside className="editor-sidebar">
+        {panelMode==="code" ? <><p className="eyebrow">CODE EDITOR</p><p className="builder-help">Write your page with HTML, CSS and JavaScript. Your code runs in an isolated preview and is included when you publish.</p><label>HTML</label><textarea className="code-input" spellCheck="false" value={content.code?.html||""} onChange={e=>patch("code",{...(content.code||{}),html:e.target.value})} placeholder={"<main>\\n  <h1>Hello, world!</h1>\\n</main>"}/><label>CSS</label><textarea className="code-input" spellCheck="false" value={content.code?.css||""} onChange={e=>patch("code",{...(content.code||{}),css:e.target.value})} placeholder={"body { font-family: sans-serif; }"}/><label>JavaScript</label><textarea className="code-input" spellCheck="false" value={content.code?.js||""} onChange={e=>patch("code",{...(content.code||{}),js:e.target.value})} placeholder={"console.log('Hello from Sitee');"}/><button className="button button-light full" onClick={()=>patch("renderMode","code")}>Use code as published website</button><button className="button button-light full" onClick={()=>patch("renderMode","visual")}>Use visual builder as published website</button></> : <>
         <p className="eyebrow">PAGE CONTENT</p><label>Hero headline</label><textarea value={content.title||""} onChange={e=>patch("title",e.target.value)}/><label>Supporting text</label><textarea value={content.subtitle||""} onChange={e=>patch("subtitle",e.target.value)}/><label>Hero button</label><input value={content.button||""} onChange={e=>patch("button",e.target.value)}/>
         <div className="panel-divider"/><p className="eyebrow">DESIGN</p><label>Page background</label><div className="colour-field"><input type="color" value={content.background||"#ffffff"} onChange={e=>patch("background",e.target.value)}/><span>{content.background}</span></div><label>Accent colour</label><div className="colour-field"><input type="color" value={content.accent||"#b9e5a5"} onChange={e=>patch("accent",e.target.value)}/><span>{content.accent}</span></div><label>Text colour</label><div className="colour-field"><input type="color" value={content.text||"#20231f"} onChange={e=>patch("text",e.target.value)}/><span>{content.text}</span></div>
         <div className="panel-divider"/><div className="section-heading-row"><p className="eyebrow">PAGE SECTIONS</p><span className="section-count">{sections.length}</span></div><p className="builder-help">Add content blocks, then edit and reorder them.</p>
@@ -339,18 +348,36 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
           {section.type==="features"&&(section.items||[]).map((item,i)=><div key={i}><label>Feature {i+1}</label><input value={item} onChange={e=>patchSection(section.id,"items",section.items.map((x,n)=>n===i?e.target.value:x))}/></div>)}
           {(section.type==="cta"||section.type==="contact")&&<><label>Button label</label><input value={section.button||""} onChange={e=>patchSection(section.id,"button",e.target.value)}/>{section.type==="cta"&&<><label>Button link</label><input value={section.link||""} onChange={e=>patchSection(section.id,"link",e.target.value)}/></>}</>}
         </div>)}
-        <div className="panel-divider"/><p className="eyebrow">PUBLISHING</p><label>Website address</label><div className="slug-field"><span>/s/</span><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/></div><p className="hint">Your public page will be available at /s/{site.slug}</p>{error&&<p className="error">{error}</p>}
+        <div className="panel-divider"/><p className="eyebrow">PUBLISHING</p><label>Website address</label><div className="slug-field"><span>/s/</span><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/></div><p className="hint">Your public page: https://{site.slug||"yourname"}.sitee.cc.cd</p><div className="panel-divider"/><p className="eyebrow">CUSTOM DOMAIN</p><label>Connect a domain you own</label><input value={customDomain} onChange={e=>setCustomDomain(e.target.value)} placeholder="www.example.com"/><p className="hint">Save this domain, then point its DNS CNAME to cname.vercel-dns.com and add it to the Sitee project. It will work after verification.</p>{error&&<p className="error">{error}</p>}
+        </>}
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")} title="Desktop"><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")} title="Tablet"><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")} title="Mobile"><Smartphone size={16}/></button></div><span>Live page preview</span><span className="preview-note">Updates as you edit</span></div>
-        <div className="canvas-scroll"><div className={"site-canvas "+preview} style={{background:content.background||"#fff",color:content.text||"#20231f","--site-accent":content.accent||"#b9e5a5"}}><nav><b>{site.name||"Your website"}</b><div><a href="#about">About</a><a href="#contact">Contact</a><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"} <ArrowRight size={16}/></button></div>{sections.map(renderSection)}</div></div>
+      <section className="canvas-area"><div className="canvas-toolbar"><div className="builder-mode-switch"><button className={panelMode==="visual"?"active":""} onClick={()=>setPanelMode("visual")}>Visual builder</button><button className={panelMode==="code"?"active":""} onClick={()=>setPanelMode("code")}>Code</button></div><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")} title="Desktop"><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")} title="Tablet"><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")} title="Mobile"><Smartphone size={16}/></button></div><span>Live page preview</span><span className="preview-note">Updates as you edit</span></div>
+        <div className="canvas-scroll">{panelMode==="code" ? <iframe className="code-preview-frame" title="Code preview" sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(content.code||{html:"",css:"",js:""})}/> : <div className={"site-canvas "+preview} style={{background:content.background||"#fff",color:content.text||"#20231f","--site-accent":content.accent||"#b9e5a5"}}><nav><b>{site.name||"Your website"}</b><div><a href="#about">About</a><a href="#contact">Contact</a><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"} <ArrowRight size={16}/></button></div>{sections.map(renderSection)}</div>}</div>
       </section>
     </div>
   </div>;
 }
 
+
+function buildCodeDocument(code={}) {
+  const html=String(code.html||"");
+  const css=String(code.css||"");
+  const js=String(code.js||"");
+  const style=css ? "<style>\\n"+css+"\\n</style>" : "";
+  const script=js ? "<scr"+"ipt>\\n"+js+"\\n</scr"+"ipt>" : "";
+  if(/<html[\\s>]/i.test(html)) {
+    let document=html;
+    if(style) document=document.includes("</head>") ? document.replace("</head>",style+"</head>") : style+document;
+    if(script) document=document.includes("</body>") ? document.replace("</body>",script+"</body>") : document+script;
+    return document;
+  }
+  return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"+style+"</head><body>"+html+script+"</body></html>";
+}
+
 function PublishedSite({site,error}) {
   if(!site)return <div className="loading-screen"><LoaderCircle className="spin"/><p>{error||"Loading website…"}</p></div>;
   const c=site.content||starter,sections=c.sections||starter.sections;
+  if(c.renderMode==="code") return <iframe className="published-code-frame" title={site.name||"Published website"} sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(c.code||{html:"",css:"",js:""})}/>;
   return <main className="published" style={{background:c.background||"#fff",color:c.text||"#20231f","--site-accent":c.accent||"#b9e5a5"}}>
     <nav><b>{site.name}</b><div><a href="#about">About</a><a href="#contact">Contact</a></div></nav>
     <section className="published-hero"><p className="eyebrow">WELCOME</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button||"Get started"} <ArrowRight size={16}/></a></section>
