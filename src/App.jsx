@@ -113,12 +113,16 @@ function App() {
   };
 
   const saveSite = async (patch = {}) => {
-    if (!user || !db || !activeSite) return;
-    const next = { ...activeSite, ...patch, updatedAt: serverTimestamp() };
-    setActiveSite(next);
-    await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), { ...patch, updatedAt: serverTimestamp() });
-    setSites(s => s.map(x => x.id === activeSite.id ? { ...x, ...patch } : x));
-    setSaved(true); setTimeout(() => setSaved(false), 1800);
+    if (!user || !db || !activeSite) { setError("Sign in before saving this website."); return; }
+    setBusy(true); setError("");
+    try {
+      const next = { ...activeSite, ...patch };
+      await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), { ...patch, updatedAt: serverTimestamp() });
+      setActiveSite(next);
+      setSites(s => s.map(x => x.id === activeSite.id ? { ...x, ...patch } : x));
+      setSaved(true); setTimeout(() => setSaved(false), 1800);
+    } catch (e) { setError("Could not save your website: " + e.message); }
+    finally { setBusy(false); }
   };
 
   const publishSite = async () => {
