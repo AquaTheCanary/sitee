@@ -72,7 +72,8 @@ function App() {
     const path = window.location.pathname;
     const hostname = window.location.hostname.toLowerCase();
     const isPublishedSubdomain = hostname.endsWith(".sitee.cc.cd") && hostname !== "www.sitee.cc.cd";
-    if (path.startsWith("/s/") || isPublishedSubdomain) setView("published");
+    const isCustomDomain = hostname !== "sitee.cc.cd" && hostname !== "www.sitee.cc.cd" && !hostname.endsWith(".vercel.app") && !hostname.endsWith(".localhost");
+    if (path.startsWith("/s/") || isPublishedSubdomain || isCustomDomain) setView("published");
     else if (path === "/login") { setAuthMode("login"); setView("auth"); }
     else if (path === "/register") { setAuthMode("register"); setView("auth"); }
     else if (path === "/privacy") setView("privacy");
