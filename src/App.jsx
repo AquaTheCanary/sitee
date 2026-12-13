@@ -169,9 +169,9 @@ function App() {
 
   return (
     <div className="app-shell">
-      <div className="ownership"><span className="mini-mark">s</span> Sitee is owned and operated by <b>Convex, LLC</b><span className="ownership-dot">✳</span></div>
+      <div className="ownership"><img className="ownership-convex-logo" src="/convex-logo.svg" alt="Convex"/> Sitee is owned and operated by <b>Convex, LLC</b></div>
       <header className="topbar">
-        <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-mark">s</span><span>Sitee</span></button>
+        <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-logo-wrap"><img src="/sitee-logo.svg" alt="" /></span><span>Sitee</span></button>
         {view === "home" ? <nav className="public-nav sitee-public-nav"><button className="sitee-nav-register" onClick={() => {setAuthMode("register");go("auth");}}>Register</button><button className="sitee-nav-signin" onClick={() => {setAuthMode("login");go("auth");}}>Sign in</button></nav> :
         user ? <div className="user-nav"><span className="avatar">{(user.displayName || user.email || "S")[0].toUpperCase()}</span><span className="user-email">{user.displayName || user.email}</span><button className="icon-button" title="Sign out" onClick={() => signOut(auth)}><LogOut size={18}/></button></div> :
         <button className="text-button" onClick={() => go("home")}>Back to site</button>}
@@ -181,7 +181,7 @@ function App() {
       {view === "home" && <Landing go={go} setAuthMode={setAuthMode}/>}
       {view === "auth" && <main className="auth-wrap"><div className="auth-card">
         <button className="back-link" onClick={() => go("home")}><ArrowLeft size={16}/> Back to Sitee</button>
-        <div className="auth-symbol">s</div><p className="eyebrow">{authMode === "register" ? "YOUR NEXT CHAPTER" : "WELCOME BACK"}</p>
+        <div className="auth-symbol"><img src="/sitee-logo.svg" alt="Sitee"/></div><p className="eyebrow">{authMode === "register" ? "YOUR NEXT CHAPTER" : "WELCOME BACK"}</p>
         <h1>{authMode === "register" ? "Make something brilliant." : "Good to have you back."}</h1>
         <p className="muted">{authMode === "register" ? "Create your free account and start building." : "Sign in to pick up where you left off."}</p>
         {authMode === "register" && <input className="field" placeholder="Your name" value={displayName} onChange={e=>setDisplayName(e.target.value)}/>}
@@ -203,7 +203,7 @@ function App() {
       </main>}
       {view === "editor" && activeSite && <Editor site={activeSite} setSite={setActiveSite} saveSite={saveSite} publishSite={publishSite} busy={busy} saved={saved} error={error} preview={preview} setPreview={setPreview} go={go}/>}
       {view === "editor" && !activeSite && <div className="empty-state"><h2>Choose a website to edit</h2><button className="button button-dark" onClick={()=>go("dashboard")}>Back to dashboard</button></div>}
-      <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><b>by Convex ✳</b></footer>
+      <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><b className="footer-convex"><img src="/convex-logo.svg" alt="Convex"/> by Convex</b></footer>
     </div>
   );
 }
@@ -226,7 +226,7 @@ function Landing({go,setAuthMode}) {
         <p className="sitee-free-note"><span/> Free to get started · No code required</p>
       </div>
       <div className="sitee-builder-preview" aria-label="Sitee website editor preview">
-        <div className="builder-preview-top"><div className="builder-preview-brand"><SiteeGlyph/> Sitee</div><span>Desktop</span><span>Tablet</span><span>Mobile</span><b>Publish ↗</b></div>
+        <div className="builder-preview-top"><div className="builder-preview-brand"><img src="/sitee-logo.svg" alt=""/> Sitee</div><span>Desktop</span><span>Tablet</span><span>Mobile</span><b>Publish ↗</b></div>
         <div className="builder-preview-workspace"><div className="builder-preview-sidebar"><i/><i/><i/><i/><hr/><i/><i/><i/></div><div className="builder-preview-canvas"><div className="builder-preview-site-nav"><b>Studio North</b><span>About&nbsp;&nbsp; Work&nbsp;&nbsp; Contact</span></div><div className="builder-preview-site-hero"><small>INDEPENDENT CREATIVE STUDIO</small><strong>Ideas made<br/>to move you.</strong><p>Thoughtful design for ambitious people.</p><em>Explore our work ↗</em></div><div className="builder-preview-site-image"><span/><i/></div></div></div>
       </div>
       <a className="sitee-down" href="#why-sitee" aria-label="Explore Sitee"><span>↓</span></a>
