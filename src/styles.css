@@ -363,3 +363,18 @@
  .published-hero{padding:75px 0 60px}
  .published-hero h1{font-size:48px}
 }
+
+
+/* Official brand marks */
+.brand{display:inline-flex;align-items:center;gap:9px}
+.brand-logo-wrap{width:34px;height:32px;border-radius:8px;background:#090b09;display:grid;place-items:center;flex:0 0 auto}
+.brand-logo-wrap img{display:block;width:25px;height:24px;object-fit:contain}
+.ownership{display:flex;align-items:center;justify-content:center;gap:6px}
+.ownership-convex-logo{width:13px;height:12px;object-fit:contain;display:block;margin:0 1px}
+.auth-symbol{display:grid;place-items:center;background:#090b09;border-radius:13px}
+.auth-symbol img{width:37px;height:35px;object-fit:contain}
+.builder-preview-brand{display:flex;align-items:center;gap:5px}
+.builder-preview-brand img{width:14px;height:14px;object-fit:contain;filter:brightness(0)}
+.footer-convex{display:inline-flex;align-items:center;gap:6px}
+.footer-convex img{width:18px;height:16px;object-fit:contain;vertical-align:middle}
+@media(max-width:760px){.brand-logo-wrap{width:30px;height:29px}.brand-logo-wrap img{width:23px;height:22px}}
