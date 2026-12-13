@@ -14,7 +14,7 @@ import {
   Palette, Trash2, Copy, ChevronDown, Sparkles, Menu, LoaderCircle
 } from "lucide-react";
 import {
-  auth, db, firebaseConfigured, googleProvider, githubProvider, microsoftProvider
+  auth, db, firebaseConfigured, authReadyPromise, googleProvider, githubProvider, microsoftProvider
 } from "./firebase";
 
 const starter = {
@@ -52,7 +52,20 @@ function App() {
 
   useEffect(() => {
     if (!auth) { setAuthReady(true); return; }
-    return onAuthStateChanged(auth, (u) => { setUser(u); setAuthReady(true); }, () => setAuthReady(true));
+    return onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      setAuthReady(true);
+      if (u) {
+        setView(current => current === "auth" || current === "home" ? "dashboard" : current);
+        if (window.location.pathname === "/login" || window.location.pathname === "/register" || window.location.pathname === "/") {
+          window.history.replaceState({}, "", "/dashboard");
+        }
+      }
+    }, (authError) => {
+      console.error("Firebase auth state error:", authError);
+      setError(authError.message || "Could not restore your sign-in session.");
+      setAuthReady(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -90,16 +103,34 @@ function App() {
     if (!firebaseConfigured) { setError("Add your Firebase web API key to the environment variables to enable sign-in."); return; }
     setBusy(true); setError("");
     try {
+      // Wait for Firebase's browser session persistence before starting any provider flow.
+      await authReadyPromise;
       if (provider === "email") {
         if (authMode === "register") {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           if (displayName) await updateProfile(cred.user, { displayName });
           await setDoc(doc(db, "users", cred.user.uid), { displayName, email, createdAt: serverTimestamp() }, { merge: true });
-        } else await signInWithEmailAndPassword(auth, email, password);
-      } else await signInWithPopup(auth, provider);
-      go("dashboard");
-    } catch (e) { setError(e.code === "auth/invalid-credential" ? "Email or password is incorrect." : e.message); }
-    finally { setBusy(false); }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } else {
+        await signInWithPopup(auth, provider);
+      }
+      // Navigation is driven by onAuthStateChanged to avoid racing Firebase's
+      // session update and accidentally redirecting an authenticated user back to login.
+    } catch (e) {
+      console.error("Sitee sign-in failed:", e);
+      const messages = {
+        "auth/popup-closed-by-user": "The sign-in window was closed before authentication completed. Please try again.",
+        "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups for Sitee and try again.",
+        "auth/unauthorized-domain": "This website is not authorised in Firebase Authentication. Add sitee.cc.cd to Firebase Authentication → Settings → Authorised domains.",
+        "auth/operation-not-allowed": "This sign-in provider is not enabled in Firebase Authentication.",
+        "auth/network-request-failed": "A network error interrupted sign-in. Check your connection and try again."
+      };
+      setError(e.code === "auth/invalid-credential" ? "Email or password is incorrect." : (messages[e.code] || e.message || "Sign-in failed. Please try again."));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const createSite = async () => {
