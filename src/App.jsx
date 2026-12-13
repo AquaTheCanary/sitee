@@ -52,7 +52,7 @@ function App() {
 
   useEffect(() => {
     if (!auth) { setAuthReady(true); return; }
-    return onAuthStateChanged(auth, (u) => { setUser(u); setAuthReady(true); });
+    return onAuthStateChanged(auth, (u) => { setUser(u); setAuthReady(true); }, () => setAuthReady(true));
   }, []);
 
   useEffect(() => {
@@ -161,7 +161,6 @@ function App() {
   };
   useEffect(() => { if (view === "published") openPublished(); }, [view]);
 
-  if (!authReady) return <div className="loading-screen"><LoaderCircle className="spin" size={28}/></div>;
   if (view === "published") return <PublishedSite site={activeSite} error={error}/>;
 
   return (
@@ -205,17 +204,61 @@ function App() {
   );
 }
 
+function SiteeGlyph({className=""}) {
+  return <span className={`sitee-glyph ${className}`} aria-hidden="true">
+    <i/><i/><i/><i/>
+  </span>;
+}
+
 function Landing({go,setAuthMode}) {
-  return <main>
+  return <main className="landing-page">
     <section className="hero">
-      <div className="float-mark mark-one">s</div><div className="float-mark mark-two">s</div><div className="float-mark mark-three">s</div><div className="float-mark mark-four">s</div>
-      <div className="hero-copy"><p className="eyebrow">A LITTLE SPACE FOR BIG IDEAS</p><h1>The last website builder you’ll ever need.</h1><p className="hero-sub">From first thought to published website. Make something that feels unmistakably yours.</p><div className="hero-actions"><button className="button button-dark" onClick={()=>{setAuthMode("register");go("auth");}}>Register <ArrowRight size={17}/></button><button className="button button-light" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={17}/></button></div><div className="hero-foot"><span className="tiny-stars">✳ ✳ ✳</span> Your ideas look good here.</div></div>
-      <div className="hero-art"><div className="preview-window"><div className="preview-nav"><b>your site.</b><span>About</span><span>Work</span><span>Contact</span><button>Let’s talk</button></div><div className="preview-page"><div className="preview-copy"><small>HELLO, WORLD.</small><h2>Make room for<br/><i>something good.</i></h2><p>A little bit of you, out there in the world.</p><button>Explore <ArrowRight size={13}/></button></div><div className="preview-image"><div className="sun"/><div className="hill hill-a"/><div className="hill hill-b"/></div></div></div><div className="art-caption"><span/> A site that feels like yours</div></div>
-      <a className="scroll-cue" href="#responsive"><span/> Scroll to explore</a>
+      <div className="hero-mark mark-one"><SiteeGlyph/></div>
+      <div className="hero-mark mark-two"><SiteeGlyph/></div>
+      <div className="hero-mark mark-three"><SiteeGlyph/></div>
+      <div className="hero-mark mark-four"><SiteeGlyph/></div>
+      <div className="hero-copy">
+        <p className="eyebrow">A BETTER WAY TO BUILD</p>
+        <h1>The last website builder that you’ll ever need.</h1>
+        <p className="hero-sub">Bring your ideas to life. Design, create and publish a website that feels entirely yours.</p>
+        <div className="hero-actions">
+          <button className="button button-register" onClick={()=>{setAuthMode("register");go("auth");}}>Register <ArrowRight size={18}/></button>
+          <button className="button button-signin" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={18}/></button>
+        </div>
+      </div>
+      <div className="hero-art">
+        <div className="figma-browser">
+          <div className="figma-browser-nav">
+            <b>Brand</b><span>About</span><span>Work</span><span>Contact</span>
+            <button>Let's talk</button>
+          </div>
+          <div className="figma-browser-page">
+            <div className="figma-browser-copy">
+              <small>HELLO, WORLD.</small>
+              <h2>Make room for<br/><i>something good.</i></h2>
+              <p>A little bit of you, out there in the world.</p>
+              <div><span>Explore <ArrowRight size={13}/></span><span>Discover</span></div>
+            </div>
+            <div className="figma-browser-image"><span/><i/><b/></div>
+          </div>
+        </div>
+      </div>
+      <a className="scroll-cue" href="#responsive"><span/> Discover Sitee</a>
     </section>
-    <section className="responsive-section" id="responsive"><div className="section-copy"><p className="eyebrow">MADE TO MOVE WITH YOU</p><h2>Any device,<br/>same site.</h2><p>Sitee keeps your website looking its best, whether someone visits on a phone, tablet or computer. One design, thoughtfully adapted to every screen.</p><div className="device-list"><span><Smartphone/> Phone</span><span><Tablet/> Tablet</span><span><Monitor/> Desktop</span></div></div><div className="device-stage"><div className="device-card desktop-device"><div className="device-top"><i/><i/><i/></div><div className="device-inner"><div/><b>Made to feel<br/>like you.</b><span/></div></div><div className="device-card tablet-device"><div className="device-top"><i/><i/><i/></div><div className="device-inner"><div/><b>Made to feel<br/>like you.</b><span/></div></div><div className="device-card phone-device"><div className="phone-notch"/><div className="device-inner"><div/><b>Made to<br/>feel like you.</b><span/></div></div></div></section>
-    <section className="features-section" id="features"><p className="eyebrow">LESS FUSS. MORE MAKING.</p><h2>Everything you need.<br/><i>Nothing in your way.</i></h2><div className="feature-grid"><article><span className="feature-icon green"><MousePointer2/></span><h3>Make it yours</h3><p>Shape every detail with an intuitive visual editor.</p></article><article><span className="feature-icon lilac"><Palette/></span><h3>Find your feel</h3><p>Colours, type and layouts that make it unmistakably yours.</p></article><article><span className="feature-icon yellow"><Globe2/></span><h3>Put it out there</h3><p>Publish your website and share it with the world.</p></article></div></section>
-    <section className="closing-cta"><p className="eyebrow">READY WHEN YOU ARE</p><h2>Your next idea<br/>deserves a website.</h2><button className="button button-dark" onClick={()=>{setAuthMode("register");go("auth");}}>Let’s make it happen <ArrowRight size={17}/></button></section>
+
+    <section className="responsive-section" id="responsive">
+      <div className="section-copy">
+        <p className="eyebrow">MADE TO MOVE WITH YOU</p>
+        <h2>Any device,<br/>same site.</h2>
+        <p>Sitee keeps the same styling and layout, no matter whether you’re on a phone, tablet or computer.</p>
+      </div>
+      <div className="device-stage design-device-stage">
+        <div className="design-device desktop-device"><div className="device-top"><i/><i/><i/></div><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
+        <div className="design-device tablet-device"><div className="device-top"><i/><i/><i/></div><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
+        <div className="design-device phone-device"><div className="phone-notch"/><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
+      </div>
+    </section>
+    <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><b>by Convex ✳</b></footer>
   </main>;
 }
 
