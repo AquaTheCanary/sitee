@@ -168,7 +168,7 @@ function App() {
       <div className="ownership"><span className="mini-mark">s</span> Sitee is owned and operated by <b>Convex, LLC</b><span className="ownership-dot">✳</span></div>
       <header className="topbar">
         <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-mark">s</span><span>Sitee</span></button>
-        {view === "home" ? <nav className="public-nav"><a href="#features">Features</a><a href="#responsive">Responsive</a><button className="text-button" onClick={() => {setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={15}/></button><button className="button button-dark small" onClick={() => {setAuthMode("register");go("auth");}}>Get started <ArrowRight size={15}/></button></nav> :
+        {view === "home" ? <nav className="public-nav sitee-public-nav"><button className="sitee-nav-register" onClick={() => {setAuthMode("register");go("auth");}}>Register</button><button className="sitee-nav-signin" onClick={() => {setAuthMode("login");go("auth");}}>Sign in</button></nav> :
         user ? <div className="user-nav"><span className="avatar">{(user.displayName || user.email || "S")[0].toUpperCase()}</span><span className="user-email">{user.displayName || user.email}</span><button className="icon-button" title="Sign out" onClick={() => signOut(auth)}><LogOut size={18}/></button></div> :
         <button className="text-button" onClick={() => go("home")}>Back to site</button>}
         <button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)}><Menu/></button>
@@ -212,52 +212,33 @@ function SiteeGlyph({className=""}) {
 
 function Landing({go,setAuthMode}) {
   return <main className="landing-page">
-    <section className="hero">
-      <div className="hero-mark mark-one"><SiteeGlyph/></div>
-      <div className="hero-mark mark-two"><SiteeGlyph/></div>
-      <div className="hero-mark mark-three"><SiteeGlyph/></div>
-      <div className="hero-mark mark-four"><SiteeGlyph/></div>
-      <div className="hero-copy">
-        <p className="eyebrow">A BETTER WAY TO BUILD</p>
+    <section className="sitee-hero">
+      <div className="hero-decoration hero-decoration-a"><SiteeGlyph/></div>
+      <div className="hero-decoration hero-decoration-b"><SiteeGlyph/></div>
+      <div className="hero-decoration hero-decoration-c"><SiteeGlyph/></div>
+      <div className="sitee-hero-copy">
         <h1>The last website builder that you’ll ever need.</h1>
-        <p className="hero-sub">Bring your ideas to life. Design, create and publish a website that feels entirely yours.</p>
-        <div className="hero-actions">
-          <button className="button button-register" onClick={()=>{setAuthMode("register");go("auth");}}>Register <ArrowRight size={18}/></button>
-          <button className="button button-signin" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={18}/></button>
+        <div className="sitee-hero-actions">
+          <button className="sitee-register" onClick={()=>{setAuthMode("register");go("auth");}}>Register <ArrowRight size={16}/></button>
+          <button className="sitee-signin" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={16}/></button>
         </div>
       </div>
-      <div className="hero-art">
-        <div className="figma-browser">
-          <div className="figma-browser-nav">
-            <b>Brand</b><span>About</span><span>Work</span><span>Contact</span>
-            <button>Let's talk</button>
-          </div>
-          <div className="figma-browser-page">
-            <div className="figma-browser-copy">
-              <small>HELLO, WORLD.</small>
-              <h2>Make room for<br/><i>something good.</i></h2>
-              <p>A little bit of you, out there in the world.</p>
-              <div><span>Explore <ArrowRight size={13}/></span><span>Discover</span></div>
-            </div>
-            <div className="figma-browser-image"><span/><i/><b/></div>
-          </div>
+      <div className="sitee-builder-preview" aria-label="Preview of a website being built in Sitee">
+        <div className="builder-preview-toolbar"><span/><span/><span/><i/><b/><em/></div>
+        <div className="builder-preview-body">
+          <div className="builder-preview-lines"><i/><i/><i/><div><span/><span/></div></div>
+          <div className="builder-preview-page"><span/><i/><i/></div>
         </div>
       </div>
-      <a className="scroll-cue" href="#responsive"><span/> Discover Sitee</a>
+      <a className="sitee-down" href="#sitee-content" aria-label="Scroll to content"><span>↓</span></a>
     </section>
-
-    <section className="responsive-section" id="responsive">
-      <div className="section-copy">
-        <p className="eyebrow">MADE TO MOVE WITH YOU</p>
-        <h2>Any device,<br/>same site.</h2>
-        <p>Sitee keeps the same styling and layout, no matter whether you’re on a phone, tablet or computer.</p>
-      </div>
-      <div className="device-stage design-device-stage">
-        <div className="design-device desktop-device"><div className="device-top"><i/><i/><i/></div><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
-        <div className="design-device tablet-device"><div className="device-top"><i/><i/><i/></div><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
-        <div className="design-device phone-device"><div className="phone-notch"/><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
+    <section className="sitee-content-section" id="sitee-content">
+      <div className="sitee-content-copy">
+        <h2>Content goes<br/>here...</h2>
+        <p>Content goes<br/>here...</p>
       </div>
     </section>
+    <section className="sitee-white-section" aria-label="More Sitee content"/>
   </main>;
 }
 
