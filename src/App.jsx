@@ -142,15 +142,45 @@ function App() {
   };
 
   const createSite = async () => {
-    if (!user || !db) return;
-    setBusy(true); setError("");
+    if (busy) return;
+    setError("");
     try {
-      const data = { name: "Untitled website", slug: slugify("untitled-" + Math.random().toString(36).slice(2, 7)), content: starter, published: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-      const ref = await addDoc(collection(db, "users", user.uid, "sites"), data);
+      await authReadyPromise;
+      const currentUser = auth?.currentUser || user;
+      if (!firebaseConfigured || !db) {
+        throw new Error("Sitee is not connected to Firebase. Please refresh and try again.");
+      }
+      if (!currentUser) {
+        setAuthMode("login");
+        setView("auth");
+        window.history.pushState({}, "", "/login");
+        throw new Error("Please sign in before creating a website.");
+      }
+      setBusy(true);
+      const data = {
+        name: "Untitled website",
+        slug: slugify("untitled-" + Math.random().toString(36).slice(2, 7)),
+        content: starter,
+        published: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      const ref = await addDoc(collection(db, "users", currentUser.uid, "sites"), data);
       const site = { id: ref.id, ...data };
-      setSites(s => [site, ...s]); setActiveSite(site); go("editor");
-    } catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+      setUser(currentUser);
+      setSites(s => [site, ...s]);
+      setActiveSite(site);
+      setView("editor");
+      window.history.pushState({}, "", "/editor");
+      window.scrollTo(0, 0);
+    } catch (e) {
+      console.error("Sitee create website failed:", e);
+      setError(e.code === "permission-denied"
+        ? "Sitee couldn't create this website because Firebase denied access. Check that the latest Firestore rules are published."
+        : (e.message || "Couldn't create your website. Please try again."));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const saveSite = async (patch = {}) => {
