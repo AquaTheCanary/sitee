@@ -60,6 +60,8 @@ function App() {
     if (path.startsWith("/s/")) setView("published");
     else if (path === "/login") { setAuthMode("login"); setView("auth"); }
     else if (path === "/register") { setAuthMode("register"); setView("auth"); }
+    else if (path === "/privacy") setView("privacy");
+    else if (path === "/terms") setView("terms");
     else if (path === "/dashboard") setView("dashboard");
     else if (path === "/editor") setView("editor");
   }, []);
@@ -79,7 +81,7 @@ function App() {
 
   const go = (next) => {
     setView(next);
-    const paths = { home: "/", auth: authMode === "register" ? "/register" : "/login", dashboard: "/dashboard", editor: "/editor" };
+    const paths = { home: "/", auth: authMode === "register" ? "/register" : "/login", dashboard: "/dashboard", editor: "/editor", privacy: "/privacy", terms: "/terms" };
     if (paths[next]) window.history.pushState({}, "", paths[next]);
     window.scrollTo(0, 0);
   };
@@ -179,6 +181,7 @@ function App() {
       </header>
 
       {view === "home" && <Landing go={go} setAuthMode={setAuthMode}/>}
+      {(view === "privacy" || view === "terms") && <LegalPage type={view} go={go}/>}
       {view === "auth" && <main className="auth-wrap"><div className="auth-card">
         <button className="back-link" onClick={() => go("home")}><ArrowLeft size={16}/> Back to Sitee</button>
         <div className="auth-symbol"><img src="/sitee-logo.svg" alt="Sitee"/></div><p className="eyebrow">{authMode === "register" ? "YOUR NEXT CHAPTER" : "WELCOME BACK"}</p>
@@ -203,9 +206,44 @@ function App() {
       </main>}
       {view === "editor" && activeSite && <Editor site={activeSite} setSite={setActiveSite} saveSite={saveSite} publishSite={publishSite} busy={busy} saved={saved} error={error} preview={preview} setPreview={setPreview} go={go}/>}
       {view === "editor" && !activeSite && <div className="empty-state"><h2>Choose a website to edit</h2><button className="button button-dark" onClick={()=>go("dashboard")}>Back to dashboard</button></div>}
-      <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><b className="footer-convex"><img src="/convex-logo.svg" alt="Convex"/> by Convex</b></footer>
+      <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><nav className="legal-footer-links"><button onClick={()=>go("privacy")}>Privacy policy</button><button onClick={()=>go("terms")}>Terms of service</button></nav><b className="footer-convex"><img src="/convex-logo.svg" alt="Convex"/> by Convex</b></footer>
     </div>
   );
+}
+
+
+function LegalPage({type,go}) {
+  const privacy = type === "privacy";
+  return <main className="legal-page">
+    <button className="back-link" onClick={()=>go("home")}><ArrowLeft size={16}/> Back to Sitee</button>
+    <p className="eyebrow">SITEE · LEGAL</p>
+    <h1>{privacy ? "Privacy policy" : "Terms of service"}</h1>
+    <p className="legal-updated">Last updated: 13 December 2026</p>
+    {privacy ? <>
+      <p>This policy explains how Sitee, operated by Convex, LLC ("we", "us" or "our"), handles information when you use Sitee.</p>
+      <h2>Information we collect</h2><p>We may process information you provide when creating an account, such as your name and email address; authentication information provided by your chosen sign-in provider; and the website content, settings and files you choose to create or store using Sitee.</p>
+      <h2>How we use information</h2><p>We use this information to provide and maintain Sitee, authenticate users, save and publish websites, provide support, protect the service from misuse and communicate important service or account updates.</p>
+      <h2>Storage and service providers</h2><p>Sitee uses third-party infrastructure providers, including Firebase for authentication and data storage and Vercel for hosting. Those providers process information as needed to deliver their services and under their own terms and privacy policies. Data may be processed in countries outside the United Kingdom.</p>
+      <h2>Published websites</h2><p>When you publish a website, its published content and public address can be viewed by anyone with access to the internet. Do not publish information you intend to keep private.</p>
+      <h2>Cookies and local storage</h2><p>Sitee and its authentication services may use cookies, browser storage or similar technologies to maintain sessions, remember settings and keep the service secure.</p>
+      <h2>Retention and security</h2><p>We retain account and website information while needed to provide the service or meet legal obligations. We use reasonable technical and organisational measures, but no online service can guarantee absolute security.</p>
+      <h2>Your choices and rights</h2><p>Depending on your location, you may have rights to request access to, correction or deletion of your personal information, or to object to or restrict certain processing. You may also have the right to complain to the UK Information Commissioner's Office. Contact us to make a privacy request.</p>
+      <h2>Children</h2><p>Sitee is not intended for children under 13, and we do not knowingly collect personal information from children under 13.</p>
+      <h2>Changes and contact</h2><p>We may update this policy as Sitee changes. For privacy questions or requests, contact the Sitee operator, Convex, LLC, through the contact channel published on the Sitee website.</p>
+    </> : <>
+      <p>These terms govern your use of Sitee, operated by Convex, LLC ("we", "us" or "our"). By creating an account or using Sitee, you agree to these terms.</p>
+      <h2>Using Sitee</h2><p>You must provide accurate account information, keep your sign-in credentials secure and use the service lawfully. You are responsible for activity carried out through your account.</p>
+      <h2>Your content</h2><p>You retain ownership of the content you create and upload. You give us permission to host, store, reproduce and display that content only as reasonably necessary to operate, secure and provide Sitee, including publishing a website when you choose to publish it.</p>
+      <h2>Acceptable use</h2><p>You must not use Sitee to break the law, infringe another person's rights, distribute malware, threaten or harass others, mislead people, or publish content that you do not have the right to use. You must not attempt to disrupt, exploit or gain unauthorised access to the service.</p>
+      <h2>Published websites</h2><p>You are responsible for your websites, including their content, accuracy, permissions, privacy notices, cookies, accessibility and compliance with laws that apply to you. You must have the necessary rights and permissions for everything you publish.</p>
+      <h2>Availability and changes</h2><p>We aim to keep Sitee available but do not promise uninterrupted or error-free service. Features may change, be suspended or be withdrawn. You should keep your own copies of important content.</p>
+      <h2>Suspension and termination</h2><p>We may restrict or suspend access where reasonably necessary to protect Sitee, its users or others, address a breach of these terms, or comply with law. You may stop using Sitee at any time.</p>
+      <h2>Disclaimers and liability</h2><p>Sitee is provided on an "as available" basis. To the extent permitted by law, we exclude implied warranties and liability for indirect or consequential loss. Nothing in these terms excludes liability that cannot legally be excluded, including liability for death or personal injury caused by negligence, fraud or fraudulent misrepresentation, or your statutory consumer rights.</p>
+      <h2>Changes to these terms</h2><p>We may update these terms from time to time. We will update the date above when changes are made. Continued use after an update means you accept the revised terms.</p>
+      <h2>Contact</h2><p>For questions about these terms, contact the Sitee operator, Convex, LLC, through the contact channel published on the Sitee website.</p>
+      <p>If you are a UK consumer, nothing in these terms affects rights you have under applicable consumer protection law.</p>
+    </>}
+  </main>;
 }
 
 function SiteeGlyph({className=""}) {
