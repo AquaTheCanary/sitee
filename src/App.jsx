@@ -450,7 +450,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
         {panelMode==="code" ? <>
           <div className="code-project-head"><div><p className="eyebrow">SITE CODE</p><h2>{site.name||"Untitled project"}</h2></div><span className="builder-live-dot">Workspace</span></div>
           <p className="builder-help">A multi-file website workspace. Edit files, switch tabs and see the live browser preview update as you type.</p>
-          <div className="code-file-heading"><span>EXPLORER</span><button onClick={()=>{const name=window.prompt("New file name","about.html");if(!name)return;const path=name.includes(".")?name:name+".html";const files={...codeFilesFor(content.code||{})};if(files[path]!==undefined){setActiveCodeFile(path);return;}files[path]=path.endsWith(".css")?"/* Your styles */\\n":path.endsWith(".js")?"// Your JavaScript\\n":"<main>\\n  <h1>New page</h1>\\n</main>\\n";patch("code",{...(content.code||{}),files});setActiveCodeFile(path);}}>＋ New file</button></div>
+          <div className="code-file-heading"><span>EXPLORER</span><button onClick={()=>{const name=window.prompt("New file name","about.html");if(!name)return;const path=name.includes(".")?name:name+".html";const files={...codeFilesFor(content.code||{})};if(files[path]!==undefined){setActiveCodeFile(path);return;}files[path]=path.endsWith(".css")?"/* Your styles */\n":path.endsWith(".js")?"// Your JavaScript\n":"<main>\n  <h1>New page</h1>\n</main>\n";patch("code",{...(content.code||{}),files});setActiveCodeFile(path);}}>＋ New file</button></div>
           <div className="code-file-tree">{Object.keys(codeFilesFor(content.code||{})).map(path=><button key={path} className={activeCodeFile===path?"active":""} onClick={()=>setActiveCodeFile(path)}><span>{path.endsWith(".html")?"◇":path.endsWith(".css")?"#":"JS"}</span>{path}</button>)}</div>
           <div className="code-workspace-actions"><button onClick={()=>setTerminalOpen(v=>!v)}>{terminalOpen?"Hide":"Show"} output</button><button onClick={()=>patch("renderMode","code")}>Use code when publishing</button></div>
           <div className="code-file-editor"><div className="code-tab">{activeCodeFile}<span>●</span></div><textarea className="code-input code-input-main" spellCheck="false" value={codeFilesFor(content.code||{})[activeCodeFile]??""} onChange={e=>patch("code",{...(content.code||{}),files:{...codeFilesFor(content.code||{}),[activeCodeFile]:e.target.value}})} /></div>
@@ -512,7 +512,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
 
 function defaultSiteFiles(code={}) {
   return {
-    "index.html": code.html || "<main>\\n  <h1>Your website starts here.</h1>\\n  <p>Edit this page in Sitee.</p>\\n</main>",
+    "index.html": code.html || "<main>\n  <h1>Your website starts here.</h1>\n  <p>Edit this page in Sitee.</p>\n</main>",
     "styles.css": code.css || "body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 48px; }",
     "script.js": code.js || "console.log('Sitee website ready');"
   };
@@ -523,8 +523,8 @@ function codeFilesFor(code={}) {
 function buildCodeDocument(code={}) {
   const files=codeFilesFor(code);
   const html=String(files["index.html"] ?? code.html ?? Object.entries(files).find(([name])=>name.endsWith(".html"))?.[1] ?? "");
-  const css=String(Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\\n") || code.css || "");
-  const js=String(Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\\n") || code.js || "");
+  const css=String(Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\n") || code.css || "");
+  const js=String(Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\n") || code.js || "");
   const style=css ? "<style>\n"+css+"\n</style>" : "";
   const script=js ? "<scr"+"ipt>\n"+js+"\n</scr"+"ipt>" : "";
   if(/<html[\s>]/i.test(html)) {
