@@ -24,7 +24,12 @@ const starter = {
   background: "#f7f8f5",
   accent: "#b9e5a5",
   text: "#20231f",
-  blocks: ["hero", "about", "contact"]
+  blocks: ["hero", "about", "contact"],
+  sections: [
+    { id: "about", type: "text", heading: "A little about us.", body: "Tell your visitors what makes your idea, business or portfolio worth exploring." },
+    { id: "feature", type: "text", heading: "Made with intention.", body: "Add another section to share your work, explain what you do or tell your story." },
+    { id: "contact", type: "contact", heading: "Let's make something happen.", body: "Give visitors a simple way to get in touch." }
+  ]
 };
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-site";
 
@@ -111,7 +116,7 @@ function App() {
     if (!user || !db || !activeSite) return;
     const next = { ...activeSite, ...patch, updatedAt: serverTimestamp() };
     setActiveSite(next);
-    await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), patch);
+    await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), { ...patch, updatedAt: serverTimestamp() });
     setSites(s => s.map(x => x.id === activeSite.id ? { ...x, ...patch } : x));
     setSaved(true); setTimeout(() => setSaved(false), 1800);
   };
@@ -210,19 +215,32 @@ function Landing({go,setAuthMode}) {
 
 function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setPreview,go}) {
   const content = site.content || starter;
+  const sections = content.sections || starter.sections;
   const patch = (key,value) => setSite(s=>({...s,content:{...(s.content||starter),[key]:value}}));
-  const save = () => saveSite({name:site.name,slug:site.slug,content:site.content||starter});
+  const patchSection = (id,key,value) => patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
+  const addSection = () => patch("sections",[...sections,{id:crypto.randomUUID(),type:"text",heading:"A new section.",body:"Add your own words here."}]);
+  const moveSection = (index,direction) => {
+    const next=[...sections]; const target=index+direction;
+    if(target<0||target>=next.length)return;
+    [next[index],next[target]]=[next[target],next[index]]; patch("sections",next);
+  };
+  const save = () => saveSite({name:site.name,slug:site.slug,content:{...content,sections}});
   return <div className="editor">
-    <div className="editor-bar"><button className="back-link" onClick={()=>go("dashboard")}><ArrowLeft size={16}/> Dashboard</button><input className="site-name-input" value={site.name} onChange={e=>setSite(s=>({...s,name:e.target.value}))}/><div className="editor-actions"><span className="save-state">{saved ? <><Check size={14}/> Saved</> : "All changes local"}</span><button className="button button-light small" onClick={save}><Save size={15}/> Save</button><button className="button button-dark small" onClick={publishSite} disabled={busy}>{busy?"Publishing…":"Publish"} <ArrowRight size={15}/></button></div></div>
-    <div className="editor-workspace"><aside className="editor-sidebar"><p className="eyebrow">PAGE CONTENT</p><label>Website title</label><textarea value={content.title} onChange={e=>patch("title",e.target.value)}/><label>Supporting text</label><textarea value={content.subtitle} onChange={e=>patch("subtitle",e.target.value)}/><label>Button label</label><input value={content.button} onChange={e=>patch("button",e.target.value)}/><div className="panel-divider"/><p className="eyebrow">APPEARANCE</p><label>Background colour</label><div className="colour-field"><input type="color" value={content.background} onChange={e=>patch("background",e.target.value)}/><span>{content.background}</span></div><label>Accent colour</label><div className="colour-field"><input type="color" value={content.accent} onChange={e=>patch("accent",e.target.value)}/><span>{content.accent}</span></div><label>Text colour</label><div className="colour-field"><input type="color" value={content.text} onChange={e=>patch("text",e.target.value)}/><span>{content.text}</span></div><div className="panel-divider"/><label>Public address</label><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/><p className="hint">Your published page will be at /s/{site.slug}</p>{error&&<p className="error">{error}</p>}</aside>
-    <section className="canvas-area"><div className="canvas-toolbar"><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")}><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")}><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")}><Smartphone size={16}/></button></div><span>Live preview</span><button className="icon-button"><Eye size={17}/></button></div><div className="canvas-scroll"><div className={"site-canvas "+preview} style={{background:content.background,color:content.text}}><nav><b>{site.name || "Your site"}</b><div><span>About</span><span>Contact</span><button style={{background:content.accent,color:content.text}}>{content.button}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button} <ArrowRight size={16}/></button><div className="canvas-art" style={{background:content.accent}}><span>✳</span></div></div></div></div></section></div>
+    <div className="editor-bar"><button className="back-link" onClick={()=>go("dashboard")}><ArrowLeft size={16}/> Dashboard</button><input className="site-name-input" value={site.name} onChange={e=>setSite(s=>({...s,name:e.target.value}))}/><div className="editor-actions"><span className="save-state">{saved ? <><Check size={14}/> Saved</> : "Unsaved changes"}</span><button className="button button-light small" onClick={save} disabled={busy}><Save size={15}/> Save</button><button className="button button-dark small" onClick={publishSite} disabled={busy}>{busy?"Publishing…":"Publish"} <ArrowRight size={15}/></button></div></div>
+    <div className="editor-workspace"><aside className="editor-sidebar"><p className="eyebrow">HERO SECTION</p><label>Headline</label><textarea value={content.title} onChange={e=>patch("title",e.target.value)}/><label>Supporting text</label><textarea value={content.subtitle} onChange={e=>patch("subtitle",e.target.value)}/><label>Button label</label><input value={content.button} onChange={e=>patch("button",e.target.value)}/><div className="panel-divider"/><p className="eyebrow">APPEARANCE</p><label>Background colour</label><div className="colour-field"><input type="color" value={content.background} onChange={e=>patch("background",e.target.value)}/><span>{content.background}</span></div><label>Accent colour</label><div className="colour-field"><input type="color" value={content.accent} onChange={e=>patch("accent",e.target.value)}/><span>{content.accent}</span></div><label>Text colour</label><div className="colour-field"><input type="color" value={content.text} onChange={e=>patch("text",e.target.value)}/><span>{content.text}</span></div>
+      <div className="panel-divider"/><div className="section-heading-row"><p className="eyebrow">PAGE SECTIONS</p><button className="add-section" onClick={addSection}><Plus size={14}/> Add</button></div>
+      {sections.map((section,index)=><div className="section-edit-card" key={section.id}><div className="section-edit-top"><b>{section.type==="contact"?"Contact section":"Text section"} {index+1}</b><div><button title="Move up" disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button><button title="Move down" disabled={index===sections.length-1} onClick={()=>moveSection(index,1)}>↓</button><button title="Remove section" onClick={()=>patch("sections",sections.filter(item=>item.id!==section.id))}>×</button></div></div><label>Heading</label><input value={section.heading} onChange={e=>patchSection(section.id,"heading",e.target.value)}/><label>Text</label><textarea value={section.body} onChange={e=>patchSection(section.id,"body",e.target.value)}/></div>)}
+      <div className="panel-divider"/><label>Public address</label><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/><p className="hint">Your published page will be at /s/{site.slug}</p>{error&&<p className="error">{error}</p>}
+    </aside>
+    <section className="canvas-area"><div className="canvas-toolbar"><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")}><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")}><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")}><Smartphone size={16}/></button></div><span>Live preview</span><span className="preview-note">Changes appear as you type</span></div><div className="canvas-scroll"><div className={"site-canvas "+preview} style={{background:content.background,color:content.text}}><nav><b>{site.name || "Your site"}</b><div><a href="#about">About</a><a href="#contact">Contact</a><button style={{background:content.accent,color:content.text}}>{content.button}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button} <ArrowRight size={16}/></button><div className="canvas-art" style={{background:content.accent}}><span>✳</span></div></div>{sections.map(section=><section className="canvas-content-section" id={section.id} key={section.id}><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>{section.type==="contact"&&<a href="mailto:hello@example.com">Get in touch <ArrowRight size={14}/></a>}</section>)}</div></div></section></div>
   </div>;
 }
 
 function PublishedSite({site,error}) {
   if (!site) return <div className="loading-screen"><LoaderCircle className="spin"/><p>{error||"Loading website…"}</p></div>;
   const c=site.content||starter;
-  return <main className="published" style={{background:c.background,color:c.text}}><nav><b>{site.name}</b><a href="#contact">Contact</a></nav><section><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button} <ArrowRight size={16}/></a><div className="published-art" style={{background:c.accent}}>✳</div></section><footer id="contact">Made with Sitee <span>by Convex</span></footer></main>;
+  const sections=c.sections||starter.sections;
+  return <main className="published" style={{background:c.background,color:c.text}}><nav><b>{site.name}</b><div><a href="#about">About</a><a href="#contact">Contact</a></div></nav><section className="published-hero"><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button} <ArrowRight size={16}/></a><div className="published-art" style={{background:c.accent}}>✳</div></section>{sections.map(section=><section className="published-content-section" id={section.id} key={section.id}><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>{section.type==="contact"&&<a className="button" style={{background:c.accent,color:c.text}} href="mailto:hello@example.com">Get in touch <ArrowRight size={16}/></a>}</section>)}<footer>Made with Sitee <span>by Convex</span></footer></main>;
 }
 
 export default App;
