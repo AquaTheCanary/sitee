@@ -5,7 +5,7 @@ import {
 } from "firebase/auth";
 import {
   addDoc, collection, deleteDoc, doc, getDocs, setDoc, updateDoc,
-  serverTimestamp, query, orderBy
+  serverTimestamp, query, orderBy, where
 } from "firebase/firestore";
 import {
   ArrowRight, ArrowLeft, Plus, Globe2, LayoutTemplate, Search, Settings,
@@ -165,7 +165,7 @@ function App() {
     setBusy(true); setError("");
     try {
       const slug = slugify(activeSite.slug || activeSite.name);
-      const publicData = { ownerId: user.uid, name: activeSite.name, slug, content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
+      const publicData = { ownerId: user.uid, name: activeSite.name, slug, customDomain: (activeSite.customDomain || "").trim().toLowerCase(), content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
       await setDoc(doc(db, "publicSites", slug), publicData);
       await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), {
         name: activeSite.name,
@@ -192,13 +192,24 @@ function App() {
     const pathSlug = window.location.pathname.startsWith("/s/") ? window.location.pathname.split("/")[2] : "";
     const host = window.location.hostname.toLowerCase();
     const hostSlug = host.endsWith(".sitee.cc.cd") && host !== "www.sitee.cc.cd" ? host.slice(0, -".sitee.cc.cd".length) : "";
-    const slug = pathSlug || hostSlug;
-    if (!slug || !db) { setError("This website address is not configured yet."); return; }
+    if (!db) return;
     try {
-      const { getDoc } = await import("firebase/firestore");
-      const snap = await getDoc(doc(db, "publicSites", slug));
-      if (snap.exists()) setActiveSite({ id: slug, ...snap.data() });
-      else setError("This website could not be found.");
+      if (pathSlug || hostSlug) {
+        const slug = pathSlug || hostSlug;
+        const snap = await getDoc(doc(db, "publicSites", slug));
+        if (snap.exists()) setActiveSite({ id: slug, ...snap.data() });
+        else setError("This website could not be found.");
+        return;
+      }
+      if (host !== "sitee.cc.cd" && host !== "www.sitee.cc.cd" && !host.endsWith(".vercel.app")) {
+        const matches = await getDocs(query(collection(db, "publicSites"), where("customDomain", "==", host)));
+        if (!matches.empty) {
+          const match = matches.docs[0];
+          setActiveSite({ id: match.id, ...match.data() });
+          return;
+        }
+      }
+      setError("This website address is not configured yet.");
     } catch (e) { setError(e.message); }
   };
   useEffect(() => { if (view === "published") openPublished(); }, [view]);
