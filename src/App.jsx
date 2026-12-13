@@ -4,7 +4,7 @@ import {
   signOut, onAuthStateChanged, updateProfile
 } from "firebase/auth";
 import {
-  addDoc, collection, deleteDoc, doc, getDocs, setDoc, updateDoc,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc,
   serverTimestamp, query, orderBy, where
 } from "firebase/firestore";
 import {
