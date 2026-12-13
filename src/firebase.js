@@ -22,4 +22,4 @@ export const googleProvider = new GoogleAuthProvider();
 export const githubProvider = new GithubAuthProvider();
 export const microsoftProvider = new OAuthProvider("microsoft.com");
 
-setPersistence(auth, browserLocalPersistence).catch(console.error);
+export const authReadyPromise = setPersistence(auth, browserLocalPersistence);
