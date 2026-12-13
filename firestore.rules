@@ -25,13 +25,27 @@ service cloud.firestore {
 
     match /mybioUsernames/{username} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/mybioUsernames/$(username))
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /mybioProfiles/{username} {
       allow read: if true;
-      allow create, update: if signedIn()
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/mybioProfiles/$(username))
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.username == username
+        && request.resource.data.displayName is string
+        && request.resource.data.bio is string
+        && request.resource.data.links is list
+        && request.resource.data.links.size() <= 30;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.username == username
         && request.resource.data.displayName is string
