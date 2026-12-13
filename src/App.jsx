@@ -520,6 +520,9 @@ function PublishedSite({site,error}) {
       {section.type==="image"&&section.imageUrl&&<img className="published-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
       <p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
       {section.type==="features"&&<div className="published-feature-items">{(section.items||[]).map((item,i)=><div key={i}><span>0{i+1}</span><b>{item}</b></div>)}</div>}
+      {section.type==="stats"&&<div className="published-feature-items">{(section.items||[]).map((item,i)=><div key={i}><b className="stat-value">{item.value}</b><span>{item.label}</span></div>)}</div>}
+      {section.type==="testimonial"&&<blockquote className="published-testimonial">“{section.quote||section.body}”<b>{section.author||"A happy client"}</b></blockquote>}
+      {section.type==="faq"&&(section.items||[]).map((item,i)=><details className="published-faq" key={i}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
       {(section.type==="cta"||section.type==="contact")&&<a className="button" style={{background:c.accent,color:c.text}} href={section.type==="contact"?"mailto:hello@example.com":section.link||"#"}>{section.button||"Get in touch"} <ArrowRight size={16}/></a>}
     </section>)}<footer>Made with Sitee <span>by Convex</span></footer>
   </main>;
