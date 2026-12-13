@@ -363,9 +363,9 @@ function buildCodeDocument(code={}) {
   const html=String(code.html||"");
   const css=String(code.css||"");
   const js=String(code.js||"");
-  const style=css ? "<style>\\n"+css+"\\n</style>" : "";
-  const script=js ? "<scr"+"ipt>\\n"+js+"\\n</scr"+"ipt>" : "";
-  if(/<html[\\s>]/i.test(html)) {
+  const style=css ? "<style>\n"+css+"\n</style>" : "";
+  const script=js ? "<scr"+"ipt>\n"+js+"\n</scr"+"ipt>" : "";
+  if(/<html[\s>]/i.test(html)) {
     let document=html;
     if(style) document=document.includes("</head>") ? document.replace("</head>",style+"</head>") : style+document;
     if(script) document=document.includes("</body>") ? document.replace("</body>",script+"</body>") : document+script;
