@@ -384,10 +384,18 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
   const [customDomain,setCustomDomain]=useState(site.customDomain||"");
   const [domainSuffix,setDomainSuffix]=useState(site.domainSuffix||"my-sitee-site.cc.cd");
   const [selectedSectionId,setSelectedSectionId]=useState("hero");
+  const [activePageId,setActivePageId]=useState("home");
   const [draggedSectionId,setDraggedSectionId]=useState(null);
-  const content=site.content||starter;
+  const rootContent=site.content||starter;
+  const legacyHome={id:"home",name:"Home",slug:"",title:rootContent.title,subtitle:rootContent.subtitle,button:rootContent.button,background:rootContent.background,accent:rootContent.accent,text:rootContent.text,sections:rootContent.sections||starter.sections,code:rootContent.code,renderMode:rootContent.renderMode};
+  const pageList=rootContent.pages?.length?rootContent.pages:[legacyHome];
+  const activePage=pageList.find(page=>page.id===activePageId)||pageList[0];
+  const content=activePage||legacyHome;
   const sections=content.sections||starter.sections;
-  const patch=(key,value)=>setSite(s=>({...s,content:{...(s.content||starter),[key]:value}}));
+  const patch=(key,value)=>setSite(s=>{const root=s.content||starter;const legacy={...legacyHome,...root};const pages=root.pages?.length?root.pages:[legacy];const updated=pages.map(page=>page.id===activePageId?{...page,[key]:value}:page);const current=updated.find(page=>page.id===activePageId)||updated[0];return {...s,content:{...root,pages:updated,title:current.title,subtitle:current.subtitle,button:current.button,background:current.background,accent:current.accent,text:current.text,sections:current.sections}};});
+  const addPage=()=>{const page={id:crypto.randomUUID(),name:"New page",slug:"page-"+(pageList.length+1),title:"A page of its own.",subtitle:"Add a little something wonderful.",button:"Get in touch",background:content.background||starter.background,accent:content.accent||starter.accent,text:content.text||starter.text,sections:[]};const next=[...pageList,page];setSite(s=>({...s,content:{...(s.content||starter),pages:next}}));setActivePageId(page.id);setSelectedSectionId("hero");};
+  const renamePage=(id,name)=>{const next=pageList.map(page=>page.id===id?{...page,name,slug:id==="home"?"":slugify(name)}:page);setSite(s=>({...s,content:{...(s.content||starter),pages:next}}));};
+  const deletePage=(id)=>{if(pageList.length===1)return;const next=pageList.filter(page=>page.id!==id);setSite(s=>({...s,content:{...(s.content||starter),pages:next}}));if(activePageId===id)setActivePageId(next[0].id);};
   const patchSection=(id,key,value)=>patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
   const addSection=(type)=>{
     const defaults={
@@ -406,7 +414,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
   };
   const moveSection=(index,direction)=>{const next=[...sections],target=index+direction;if(target<0||target>=next.length)return;[next[index],next[target]]=[next[target],next[index]];patch("sections",next);};
   const reorderSection=(targetId)=>{if(!draggedSectionId||draggedSectionId===targetId)return;const next=[...sections];const from=next.findIndex(x=>x.id===draggedSectionId),to=next.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const [item]=next.splice(from,1);next.splice(to,0,item);patch("sections",next);setDraggedSectionId(null);};
-  const save=()=>saveSite({name:site.name,slug:site.slug,domainSuffix,customDomain:customDomain.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*/,""),content:{...content,sections}});
+  const save=()=>saveSite({name:site.name,slug:site.slug,domainSuffix,customDomain:customDomain.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*/,""),content:{...rootContent,pages:pageList,title:content.title,subtitle:content.subtitle,button:content.button,sections}});
   const renderSection=(section,index)=> <section
     className={"builder-page-section builder-"+section.type+(selectedSectionId===section.id?" is-selected":"")}
     key={section.id}
