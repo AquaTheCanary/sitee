@@ -380,6 +380,8 @@ function Landing({go,setAuthMode}) {
 
 function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setPreview,go}) {
   const [panelMode,setPanelMode]=useState("visual");
+  const [activeCodeFile,setActiveCodeFile]=useState("index.html");
+  const [terminalOpen,setTerminalOpen]=useState(true);
   const [customDomain,setCustomDomain]=useState(site.customDomain||"");
   const [domainSuffix,setDomainSuffix]=useState(site.domainSuffix||"my-sitee-site.cc.cd");
   const [selectedSectionId,setSelectedSectionId]=useState("hero");
@@ -446,11 +448,14 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
     <div className="editor-workspace">
       <aside className="editor-sidebar">
         {panelMode==="code" ? <>
-          <p className="eyebrow">CODE EDITOR</p><p className="builder-help">Build with HTML, CSS and JavaScript. The preview is sandboxed; this is a static front-end, not a server runtime.</p>
-          <label>HTML</label><textarea className="code-input" spellCheck="false" value={content.code?.html||""} onChange={e=>patch("code",{...(content.code||{}),html:e.target.value})} placeholder={"<main>\n  <h1>Hello, world!</h1>\n</main>"}/>
-          <label>CSS</label><textarea className="code-input" spellCheck="false" value={content.code?.css||""} onChange={e=>patch("code",{...(content.code||{}),css:e.target.value})} placeholder={"body { font-family: sans-serif; }"}/>
-          <label>JavaScript</label><textarea className="code-input" spellCheck="false" value={content.code?.js||""} onChange={e=>patch("code",{...(content.code||{}),js:e.target.value})} placeholder={"console.log('Hello from Sitee');"}/>
-          <button className="button button-light full" onClick={()=>patch("renderMode","code")}>Publish code version</button><button className="button button-light full" onClick={()=>patch("renderMode","visual")}>Publish visual version</button>
+          <div className="code-project-head"><div><p className="eyebrow">SITE CODE</p><h2>{site.name||"Untitled project"}</h2></div><span className="builder-live-dot">Workspace</span></div>
+          <p className="builder-help">A multi-file website workspace. Edit files, switch tabs and see the live browser preview update as you type.</p>
+          <div className="code-file-heading"><span>EXPLORER</span><button onClick={()=>{const name=window.prompt("New file name","about.html");if(!name)return;const path=name.includes(".")?name:name+".html";const files={...codeFilesFor(content.code||{})};if(files[path]!==undefined){setActiveCodeFile(path);return;}files[path]=path.endsWith(".css")?"/* Your styles */\\n":path.endsWith(".js")?"// Your JavaScript\\n":"<main>\\n  <h1>New page</h1>\\n</main>\\n";patch("code",{...(content.code||{}),files});setActiveCodeFile(path);}}>＋ New file</button></div>
+          <div className="code-file-tree">{Object.keys(codeFilesFor(content.code||{})).map(path=><button key={path} className={activeCodeFile===path?"active":""} onClick={()=>setActiveCodeFile(path)}><span>{path.endsWith(".html")?"◇":path.endsWith(".css")?"#":"JS"}</span>{path}</button>)}</div>
+          <div className="code-workspace-actions"><button onClick={()=>setTerminalOpen(v=>!v)}>{terminalOpen?"Hide":"Show"} output</button><button onClick={()=>patch("renderMode","code")}>Use code when publishing</button></div>
+          <div className="code-file-editor"><div className="code-tab">{activeCodeFile}<span>●</span></div><textarea className="code-input code-input-main" spellCheck="false" value={codeFilesFor(content.code||{})[activeCodeFile]??""} onChange={e=>patch("code",{...(content.code||{}),files:{...codeFilesFor(content.code||{}),[activeCodeFile]:e.target.value}})} /></div>
+          {terminalOpen&&<div className="code-output"><div><span/> OUTPUT <button onClick={()=>setTerminalOpen(false)}>×</button></div><p>Sitee preview server · Static website</p><p className="code-output-ok">✓ Files loaded. Live preview is running.</p><p>Supported: HTML · CSS · JavaScript</p></div>}
+          <button className="button button-light full" onClick={()=>patch("renderMode","visual")}>Switch to visual builder</button>
         </> : <>
           <div className="builder-panel-heading"><div><p className="eyebrow">SITE BUILDER</p><h2>Build your page</h2></div><span className="builder-live-dot">Live</span></div>
           <div className="builder-panel-tabs"><button className="active">Design</button><button onClick={()=>setPanelMode("code")}>Code</button></div>
@@ -505,10 +510,21 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
   </div>;
 }
 
+function defaultSiteFiles(code={}) {
+  return {
+    "index.html": code.html || "<main>\\n  <h1>Your website starts here.</h1>\\n  <p>Edit this page in Sitee.</p>\\n</main>",
+    "styles.css": code.css || "body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 48px; }",
+    "script.js": code.js || "console.log('Sitee website ready');"
+  };
+}
+function codeFilesFor(code={}) {
+  return code.files && Object.keys(code.files).length ? code.files : defaultSiteFiles(code);
+}
 function buildCodeDocument(code={}) {
-  const html=String(code.html||"");
-  const css=String(code.css||"");
-  const js=String(code.js||"");
+  const files=codeFilesFor(code);
+  const html=String(files["index.html"] ?? code.html ?? Object.entries(files).find(([name])=>name.endsWith(".html"))?.[1] ?? "");
+  const css=String(files["styles.css"] ?? code.css ?? Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\\n") ?? "");
+  const js=String(files["script.js"] ?? code.js ?? Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\\n") ?? "");
   const style=css ? "<style>\n"+css+"\n</style>" : "";
   const script=js ? "<scr"+"ipt>\n"+js+"\n</scr"+"ipt>" : "";
   if(/<html[\s>]/i.test(html)) {
