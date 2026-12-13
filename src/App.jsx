@@ -523,8 +523,8 @@ function codeFilesFor(code={}) {
 function buildCodeDocument(code={}) {
   const files=codeFilesFor(code);
   const html=String(files["index.html"] ?? code.html ?? Object.entries(files).find(([name])=>name.endsWith(".html"))?.[1] ?? "");
-  const css=String(files["styles.css"] ?? code.css ?? Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\\n") ?? "");
-  const js=String(files["script.js"] ?? code.js ?? Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\\n") ?? "");
+  const css=String(Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\\n") || code.css || "");
+  const js=String(Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\\n") || code.js || "");
   const style=css ? "<style>\n"+css+"\n</style>" : "";
   const script=js ? "<scr"+"ipt>\n"+js+"\n</scr"+"ipt>" : "";
   if(/<html[\s>]/i.test(html)) {
