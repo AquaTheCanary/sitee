@@ -213,63 +213,81 @@ function SiteeGlyph({className=""}) {
 function Landing({go,setAuthMode}) {
   return <main className="landing-page">
     <section className="sitee-hero">
-      <div className="hero-decoration hero-decoration-a"><SiteeGlyph/></div>
-      <div className="hero-decoration hero-decoration-b"><SiteeGlyph/></div>
-      <div className="hero-decoration hero-decoration-c"><SiteeGlyph/></div>
+      <div className="hero-decoration hero-decoration-a"><SiteeGlyph/></div><div className="hero-decoration hero-decoration-b"><SiteeGlyph/></div><div className="hero-decoration hero-decoration-c"><SiteeGlyph/></div>
       <div className="sitee-hero-copy">
-        <h1>The last website builder that you’ll ever need.</h1>
-        <div className="sitee-hero-actions">
-          <button className="sitee-register" onClick={()=>{setAuthMode("register");go("auth");}}>Register <ArrowRight size={16}/></button>
-          <button className="sitee-signin" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={16}/></button>
-        </div>
+        <p className="sitee-kicker">YOUR IDEAS, BEAUTIFULLY BUILT</p>
+        <h1>The last website builder you’ll ever need.</h1>
+        <p className="sitee-hero-lede">Turn the idea in your head into a website you’re proud to share. Design your pages, make them yours, and publish when you’re ready.</p>
+        <div className="sitee-hero-actions"><button className="sitee-register" onClick={()=>{setAuthMode("register");go("auth");}}>Start building <ArrowRight size={16}/></button><button className="sitee-signin" onClick={()=>{setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={16}/></button></div>
+        <p className="sitee-free-note"><span/> Free to get started · No code required</p>
       </div>
-      <div className="sitee-builder-preview" aria-label="Preview of a website being built in Sitee">
-        <div className="builder-preview-toolbar"><span/><span/><span/><i/><b/><em/></div>
-        <div className="builder-preview-body">
-          <div className="builder-preview-lines"><i/><i/><i/><div><span/><span/></div></div>
-          <div className="builder-preview-page"><span/><i/><i/></div>
-        </div>
+      <div className="sitee-builder-preview" aria-label="Sitee website editor preview">
+        <div className="builder-preview-top"><div className="builder-preview-brand"><SiteeGlyph/> Sitee</div><span>Desktop</span><span>Tablet</span><span>Mobile</span><b>Publish ↗</b></div>
+        <div className="builder-preview-workspace"><div className="builder-preview-sidebar"><i/><i/><i/><i/><hr/><i/><i/><i/></div><div className="builder-preview-canvas"><div className="builder-preview-site-nav"><b>Studio North</b><span>About&nbsp;&nbsp; Work&nbsp;&nbsp; Contact</span></div><div className="builder-preview-site-hero"><small>INDEPENDENT CREATIVE STUDIO</small><strong>Ideas made<br/>to move you.</strong><p>Thoughtful design for ambitious people.</p><em>Explore our work ↗</em></div><div className="builder-preview-site-image"><span/><i/></div></div></div>
       </div>
-      <a className="sitee-down" href="#sitee-content" aria-label="Scroll to content"><span>↓</span></a>
+      <a className="sitee-down" href="#why-sitee" aria-label="Explore Sitee"><span>↓</span></a>
     </section>
-    <section className="sitee-content-section" id="sitee-content">
-      <div className="sitee-content-copy">
-        <h2>Content goes<br/>here...</h2>
-        <p>Content goes<br/>here...</p>
-      </div>
-    </section>
-    <section className="sitee-white-section" aria-label="More Sitee content"/>
+    <section className="sitee-intro-section" id="why-sitee"><div className="sitee-section-label">A BETTER WAY TO BUILD</div><div className="sitee-intro-grid"><h2>Your corner<br/>of the internet.</h2><p>Whether you’re sharing your work, growing a business or starting something completely new, Sitee gives you the tools to bring it to life — without getting in your way.</p></div></section>
+    <section className="sitee-features-section"><div className="sitee-section-heading"><div><div className="sitee-section-label">MADE FOR MAKING</div><h2>Everything you need.<br/><span>Nothing you don’t.</span></h2></div><p>A clear, creative space to make a website that looks and feels like yours.</p></div><div className="sitee-feature-grid">
+      <article className="sitee-feature-card feature-green"><div className="feature-symbol">✳</div><h3>Design your way</h3><p>Shape your page with flexible sections, your own words and colours that fit your idea.</p><span className="feature-index">01 / DESIGN</span></article>
+      <article className="sitee-feature-card feature-lilac"><div className="feature-symbol">▤</div><h3>See it as you build</h3><p>Switch between desktop, tablet and mobile previews as your website takes shape.</p><span className="feature-index">02 / PREVIEW</span></article>
+      <article className="sitee-feature-card feature-yellow"><div className="feature-symbol">↗</div><h3>Publish with confidence</h3><p>Save your work to your account and share your published website with the world.</p><span className="feature-index">03 / PUBLISH</span></article>
+    </div></section>
+    <section className="sitee-steps-section"><div className="sitee-steps-copy"><div className="sitee-section-label">FROM IDEA TO ONLINE</div><h2>Simple to start.<br/><span>Yours to shape.</span></h2><p>Start with a page, make it yours, and keep improving it whenever inspiration strikes.</p><button className="sitee-register" onClick={()=>{setAuthMode("register");go("auth");}}>Create your free account <ArrowRight size={16}/></button></div><div className="sitee-steps-list"><div><b>01</b><span><strong>Create your space</strong><small>Start a new website from your workspace.</small></span></div><div><b>02</b><span><strong>Make it yours</strong><small>Add sections, write your content and choose your style.</small></span></div><div><b>03</b><span><strong>Share it with everyone</strong><small>Publish your work and send people your link.</small></span></div></div></section>
+    <section className="sitee-final-cta"><div className="sitee-section-label">YOUR NEXT CHAPTER STARTS HERE</div><h2>Have an idea?<br/>Give it a home.</h2><button onClick={()=>{setAuthMode("register");go("auth");}}>Start building with Sitee <ArrowRight size={17}/></button></section>
   </main>;
 }
 
 function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setPreview,go}) {
-  const content = site.content || starter;
-  const sections = content.sections || starter.sections;
-  const patch = (key,value) => setSite(s=>({...s,content:{...(s.content||starter),[key]:value}}));
-  const patchSection = (id,key,value) => patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
-  const addSection = () => patch("sections",[...sections,{id:crypto.randomUUID(),type:"text",heading:"A new section.",body:"Add your own words here."}]);
-  const moveSection = (index,direction) => {
-    const next=[...sections]; const target=index+direction;
-    if(target<0||target>=next.length)return;
-    [next[index],next[target]]=[next[target],next[index]]; patch("sections",next);
-  };
-  const save = () => saveSite({name:site.name,slug:site.slug,content:{...content,sections}});
+  const content=site.content||starter;
+  const sections=content.sections||starter.sections;
+  const patch=(key,value)=>setSite(s=>({...s,content:{...(s.content||starter),[key]:value}}));
+  const patchSection=(id,key,value)=>patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
+  const addSection=(type)=>patch("sections",[...sections,{id:crypto.randomUUID(),type,heading:type==="features"?"What makes us different":type==="image"?"A closer look":type==="cta"?"Ready to get started?":type==="contact"?"Let’s talk":"A little more about us",body:type==="features"?"A few reasons to choose us.":type==="image"?"Add a short caption to your image.":type==="cta"?"Tell visitors what to do next.":type==="contact"?"We’d love to hear from you.":"Add your own words here.",imageUrl:"",items:["Thoughtful approach","Made around you","Here when you need us"],button:"Get in touch",link:"#"}]);
+  const moveSection=(index,direction)=>{const next=[...sections],target=index+direction;if(target<0||target>=next.length)return;[next[index],next[target]]=[next[target],next[index]];patch("sections",next);};
+  const save=()=>saveSite({name:site.name,slug:site.slug,content:{...content,sections}});
+  const renderSection=(section)=> <section className={"builder-page-section builder-"+section.type} key={section.id} style={{borderColor:content.accent}}>
+    {section.type==="image"&&section.imageUrl&&<img className="builder-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
+    <div className="builder-section-inner"><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":section.type==="cta"?"NEXT STEP":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
+    {section.type==="features"&&<div className="builder-feature-items">{(section.items||[]).map((item,i)=><div key={i}><span>0{i+1}</span><b>{item}</b></div>)}</div>}
+    {(section.type==="cta"||section.type==="contact")&&<a className="builder-action" href={section.type==="contact"?"mailto:hello@example.com":section.link||"#"}>{section.button||"Get in touch"} <ArrowRight size={15}/></a>}
+    </div></section>;
   return <div className="editor">
-    <div className="editor-bar"><button className="back-link" onClick={()=>go("dashboard")}><ArrowLeft size={16}/> Dashboard</button><input className="site-name-input" value={site.name} onChange={e=>setSite(s=>({...s,name:e.target.value}))}/><div className="editor-actions"><span className="save-state">{saved ? <><Check size={14}/> Saved</> : "Unsaved changes"}</span><button className="button button-light small" onClick={save} disabled={busy}><Save size={15}/> Save</button><button className="button button-dark small" onClick={publishSite} disabled={busy}>{busy?"Publishing…":"Publish"} <ArrowRight size={15}/></button></div></div>
-    <div className="editor-workspace"><aside className="editor-sidebar"><p className="eyebrow">HERO SECTION</p><label>Headline</label><textarea value={content.title} onChange={e=>patch("title",e.target.value)}/><label>Supporting text</label><textarea value={content.subtitle} onChange={e=>patch("subtitle",e.target.value)}/><label>Button label</label><input value={content.button} onChange={e=>patch("button",e.target.value)}/><div className="panel-divider"/><p className="eyebrow">APPEARANCE</p><label>Background colour</label><div className="colour-field"><input type="color" value={content.background} onChange={e=>patch("background",e.target.value)}/><span>{content.background}</span></div><label>Accent colour</label><div className="colour-field"><input type="color" value={content.accent} onChange={e=>patch("accent",e.target.value)}/><span>{content.accent}</span></div><label>Text colour</label><div className="colour-field"><input type="color" value={content.text} onChange={e=>patch("text",e.target.value)}/><span>{content.text}</span></div>
-      <div className="panel-divider"/><div className="section-heading-row"><p className="eyebrow">PAGE SECTIONS</p><button className="add-section" onClick={addSection}><Plus size={14}/> Add</button></div>
-      {sections.map((section,index)=><div className="section-edit-card" key={section.id}><div className="section-edit-top"><b>{section.type==="contact"?"Contact section":"Text section"} {index+1}</b><div><button title="Move up" disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button><button title="Move down" disabled={index===sections.length-1} onClick={()=>moveSection(index,1)}>↓</button><button title="Remove section" onClick={()=>patch("sections",sections.filter(item=>item.id!==section.id))}>×</button></div></div><label>Heading</label><input value={section.heading} onChange={e=>patchSection(section.id,"heading",e.target.value)}/><label>Text</label><textarea value={section.body} onChange={e=>patchSection(section.id,"body",e.target.value)}/></div>)}
-      <div className="panel-divider"/><label>Public address</label><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/><p className="hint">Your published page will be at /s/{site.slug}</p>{error&&<p className="error">{error}</p>}
-    </aside>
-    <section className="canvas-area"><div className="canvas-toolbar"><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")}><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")}><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")}><Smartphone size={16}/></button></div><span>Live preview</span><span className="preview-note">Changes appear as you type</span></div><div className="canvas-scroll"><div className={"site-canvas "+preview} style={{background:content.background,color:content.text}}><nav><b>{site.name || "Your site"}</b><div><a href="#about">About</a><a href="#contact">Contact</a><button style={{background:content.accent,color:content.text}}>{content.button}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button} <ArrowRight size={16}/></button><div className="canvas-art" style={{background:content.accent}}><span>✳</span></div></div>{sections.map(section=><section className="canvas-content-section" id={section.id} key={section.id}><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>{section.type==="contact"&&<a href="mailto:hello@example.com">Get in touch <ArrowRight size={14}/></a>}</section>)}</div></div></section></div>
+    <div className="editor-bar"><button className="back-link" onClick={()=>go("dashboard")}><ArrowLeft size={16}/> Dashboard</button><input className="site-name-input" aria-label="Website name" value={site.name} onChange={e=>setSite(s=>({...s,name:e.target.value}))}/><div className="editor-actions"><span className="save-state">{saved?<><Check size={14}/> Saved</>:"Unsaved changes"}</span><button className="button button-light small" onClick={save} disabled={busy}><Save size={15}/> Save</button><button className="button button-dark small" onClick={publishSite} disabled={busy}>{busy?"Publishing…":"Publish"} <ArrowRight size={15}/></button></div></div>
+    <div className="editor-workspace">
+      <aside className="editor-sidebar">
+        <p className="eyebrow">PAGE CONTENT</p><label>Hero headline</label><textarea value={content.title||""} onChange={e=>patch("title",e.target.value)}/><label>Supporting text</label><textarea value={content.subtitle||""} onChange={e=>patch("subtitle",e.target.value)}/><label>Hero button</label><input value={content.button||""} onChange={e=>patch("button",e.target.value)}/>
+        <div className="panel-divider"/><p className="eyebrow">DESIGN</p><label>Page background</label><div className="colour-field"><input type="color" value={content.background||"#ffffff"} onChange={e=>patch("background",e.target.value)}/><span>{content.background}</span></div><label>Accent colour</label><div className="colour-field"><input type="color" value={content.accent||"#b9e5a5"} onChange={e=>patch("accent",e.target.value)}/><span>{content.accent}</span></div><label>Text colour</label><div className="colour-field"><input type="color" value={content.text||"#20231f"} onChange={e=>patch("text",e.target.value)}/><span>{content.text}</span></div>
+        <div className="panel-divider"/><div className="section-heading-row"><p className="eyebrow">PAGE SECTIONS</p><span className="section-count">{sections.length}</span></div><p className="builder-help">Add content blocks, then edit and reorder them.</p>
+        <div className="add-block-grid"><button onClick={()=>addSection("text")}><Type size={15}/> Text</button><button onClick={()=>addSection("features")}><LayoutTemplate size={15}/> Features</button><button onClick={()=>addSection("image")}><ImageIcon size={15}/> Image</button><button onClick={()=>addSection("cta")}><MousePointer2 size={15}/> Call to action</button><button onClick={()=>addSection("contact")}><Globe2 size={15}/> Contact</button></div>
+        {sections.map((section,index)=><div className="section-edit-card" key={section.id}><div className="section-edit-top"><b>{section.type==="features"?"Feature grid":section.type==="image"?"Image section":section.type==="cta"?"Call to action":section.type==="contact"?"Contact section":"Text section"} {index+1}</b><div><button title="Move up" disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button><button title="Move down" disabled={index===sections.length-1} onClick={()=>moveSection(index,1)}>↓</button><button title="Delete section" onClick={()=>patch("sections",sections.filter(x=>x.id!==section.id))}>×</button></div></div>
+          <label>Heading</label><input value={section.heading||""} onChange={e=>patchSection(section.id,"heading",e.target.value)}/><label>Text</label><textarea value={section.body||""} onChange={e=>patchSection(section.id,"body",e.target.value)}/>
+          {section.type==="image"&&<><label>Image URL</label><input value={section.imageUrl||""} placeholder="https://…" onChange={e=>patchSection(section.id,"imageUrl",e.target.value)}/></>}
+          {section.type==="features"&&(section.items||[]).map((item,i)=><div key={i}><label>Feature {i+1}</label><input value={item} onChange={e=>patchSection(section.id,"items",section.items.map((x,n)=>n===i?e.target.value:x))}/></div>)}
+          {(section.type==="cta"||section.type==="contact")&&<><label>Button label</label><input value={section.button||""} onChange={e=>patchSection(section.id,"button",e.target.value)}/>{section.type==="cta"&&<><label>Button link</label><input value={section.link||""} onChange={e=>patchSection(section.id,"link",e.target.value)}/></>}</>}
+        </div>)}
+        <div className="panel-divider"/><p className="eyebrow">PUBLISHING</p><label>Website address</label><div className="slug-field"><span>/s/</span><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/></div><p className="hint">Your public page will be available at /s/{site.slug}</p>{error&&<p className="error">{error}</p>}
+      </aside>
+      <section className="canvas-area"><div className="canvas-toolbar"><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")} title="Desktop"><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")} title="Tablet"><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")} title="Mobile"><Smartphone size={16}/></button></div><span>Live page preview</span><span className="preview-note">Updates as you edit</span></div>
+        <div className="canvas-scroll"><div className={"site-canvas "+preview} style={{background:content.background||"#fff",color:content.text||"#20231f","--site-accent":content.accent||"#b9e5a5"}}><nav><b>{site.name||"Your website"}</b><div><a href="#about">About</a><a href="#contact">Contact</a><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"}</button></div></nav><div className="canvas-hero"><p className="eyebrow">WELCOME</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"} <ArrowRight size={16}/></button></div>{sections.map(renderSection)}</div></div>
+      </section>
+    </div>
   </div>;
 }
 
 function PublishedSite({site,error}) {
-  if (!site) return <div className="loading-screen"><LoaderCircle className="spin"/><p>{error||"Loading website…"}</p></div>;
-  const c=site.content||starter;
-  const sections=c.sections||starter.sections;
-  return <main className="published" style={{background:c.background,color:c.text}}><nav><b>{site.name}</b><div><a href="#about">About</a><a href="#contact">Contact</a></div></nav><section className="published-hero"><p className="eyebrow">WELCOME TO MY WEBSITE</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button} <ArrowRight size={16}/></a><div className="published-art" style={{background:c.accent}}>✳</div></section>{sections.map(section=><section className="published-content-section" id={section.id} key={section.id}><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>{section.type==="contact"&&<a className="button" style={{background:c.accent,color:c.text}} href="mailto:hello@example.com">Get in touch <ArrowRight size={16}/></a>}</section>)}<footer>Made with Sitee <span>by Convex</span></footer></main>;
+  if(!site)return <div className="loading-screen"><LoaderCircle className="spin"/><p>{error||"Loading website…"}</p></div>;
+  const c=site.content||starter,sections=c.sections||starter.sections;
+  return <main className="published" style={{background:c.background||"#fff",color:c.text||"#20231f","--site-accent":c.accent||"#b9e5a5"}}>
+    <nav><b>{site.name}</b><div><a href="#about">About</a><a href="#contact">Contact</a></div></nav>
+    <section className="published-hero"><p className="eyebrow">WELCOME</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button||"Get started"} <ArrowRight size={16}/></a></section>
+    {sections.map(section=><section className={"published-content-section published-"+section.type} id={section.id} key={section.id}>
+      {section.type==="image"&&section.imageUrl&&<img className="published-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
+      <p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
+      {section.type==="features"&&<div className="published-feature-items">{(section.items||[]).map((item,i)=><div key={i}><span>0{i+1}</span><b>{item}</b></div>)}</div>}
+      {(section.type==="cta"||section.type==="contact")&&<a className="button" style={{background:c.accent,color:c.text}} href={section.type==="contact"?"mailto:hello@example.com":section.link||"#"}>{section.button||"Get in touch"} <ArrowRight size={16}/></a>}
+    </section>)}<footer>Made with Sitee <span>by Convex</span></footer>
+  </main>;
 }
 
 export default App;
