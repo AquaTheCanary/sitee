@@ -4,16 +4,18 @@ Sitee is a responsive website builder built with React, Vite and Firebase.
 
 ## Firebase project
 
-This app is configured for the dedicated Firebase project **convexllc-invisible**. It intentionally does not use the shared `convexllc-project` Firebase project.
+Sitee uses its dedicated Firebase project **convexllc-sitee**.
+
+The Firebase Web App configuration is already included as public client configuration in `src/firebase.js`. You can override it with Vite environment variables using `.env.example` as a template. Firebase web API keys identify the web app; access control must be enforced with Firebase Authentication and Firestore Security Rules.
 
 ## Setup
 
-1. Copy `.env.example` to `.env.local`.
-2. Add the Firebase Web API key from Firebase Console → Project settings → General → Your apps.
-3. Enable Email/Password, Google, GitHub and Microsoft providers in Firebase Authentication.
-4. Create a Cloud Firestore database.
-5. Deploy the included Firestore rules: `firebase deploy --only firestore:rules --project convexllc-invisible`.
-6. Install dependencies and run `npm run dev`.
+1. Install dependencies with `npm install`.
+2. Enable Email/Password, Google, GitHub and Microsoft providers in Firebase Authentication.
+3. Create a Cloud Firestore database in **convexllc-sitee**.
+4. Deploy the included Firestore rules: `firebase deploy --only firestore:rules --project convexllc-sitee`.
+5. Add your deployed domain to Firebase Authentication → Settings → Authorized domains.
+6. Run `npm run dev`.
 
 ## Current functionality
 
