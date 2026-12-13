@@ -84,7 +84,7 @@ function App() {
     else if (path === "/terms") setView("terms");
     else if (path === "/dashboard") setView("dashboard");
     else if (path === "/editor") setView("editor");
-    else if (path.startsWith("/s/") || isPublishedSubdomain || (isCustomDomain && path === "/")) setView("published");
+    else if (path.startsWith("/s/") || isPublishedSubdomain || isCustomDomain) setView("published");
   }, []);
 
   useEffect(() => {
@@ -237,32 +237,31 @@ function App() {
 
   const editSite = (site) => { setActiveSite(site); go("editor"); };
   const openPublished = async () => {
-    const pathSlug = window.location.pathname.startsWith("/s/") ? window.location.pathname.split("/")[2] : "";
-    const host = window.location.hostname.toLowerCase();
-    const hostBase = ["my-sitee-site.cc.cd", "sitee-site.cc.cd"].find(base => host.endsWith("." + base) && host !== "www." + base);
-    const hostSlug = hostBase ? host.slice(0, -(hostBase.length + 1)) : "";
-    if (!db) return;
-    try {
-      if (pathSlug || hostSlug) {
-        const slug = pathSlug || hostSlug;
-        const snap = await getDoc(doc(db, "publicSites", slug));
-        if (snap.exists()) setActiveSite({ id: slug, ...snap.data() });
+    const parts=window.location.pathname.split("/").filter(Boolean);
+    const pathSlug=parts[0]==="s"?parts[1]:"";
+    const pageSlug=parts[0]==="s"?(parts[2]||""):(parts[0]||"");
+    const host=window.location.hostname.toLowerCase();
+    const hostBase=["my-sitee-site.cc.cd","sitee-site.cc.cd"].find(base=>host.endsWith("."+base)&&host!=="www."+base);
+    const hostSlug=hostBase?host.slice(0,-(hostBase.length+1)):"";
+    if(!db)return;
+    try{
+      if(pathSlug||hostSlug){
+        const slug=pathSlug||hostSlug;
+        const snap=await getDoc(doc(db,"publicSites",slug));
+        if(snap.exists())setActiveSite({id:slug,...snap.data(),publishedPageSlug:pageSlug});
         else setError("This website could not be found.");
         return;
       }
-      if (!["my-sitee-site.cc.cd", "sitee-site.cc.cd", "www.my-sitee-site.cc.cd", "www.sitee-site.cc.cd", "sitee.cc.cd", "www.sitee.cc.cd"].includes(host) && !host.endsWith(".vercel.app")) {
-        const mapping = await getDoc(doc(db, "publicSites", "domain-" + host));
-        if (mapping.exists()) {
-          const mappedSlug = mapping.data().slug;
-          const site = await getDoc(doc(db, "publicSites", mappedSlug));
-          if (site.exists()) {
-            setActiveSite({ id: site.id, ...site.data() });
-            return;
-          }
+      if(!["my-sitee-site.cc.cd","sitee-site.cc.cd","www.my-sitee-site.cc.cd","www.sitee-site.cc.cd","sitee.cc.cd","www.sitee.cc.cd"].includes(host)&&!host.endsWith(".vercel.app")){
+        const mapping=await getDoc(doc(db,"publicSites","domain-"+host));
+        if(mapping.exists()){
+          const mappedSlug=mapping.data().slug;
+          const site=await getDoc(doc(db,"publicSites",mappedSlug));
+          if(site.exists()){setActiveSite({id:site.id,...site.data(),publishedPageSlug:pageSlug});return;}
         }
       }
       setError("This website address is not configured yet.");
-    } catch (e) { setError(e.message); }
+    }catch(e){setError(e.message);}
   };
   useEffect(() => { if (view === "published") openPublished(); }, [view]);
 
