@@ -499,7 +499,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
         </>}
       </aside>
       <section className="canvas-area"><div className="canvas-toolbar"><div className="builder-mode-switch"><button className={panelMode==="visual"?"active":""} onClick={()=>setPanelMode("visual")}>Visual builder</button><button className={panelMode==="code"?"active":""} onClick={()=>setPanelMode("code")}>Code</button></div><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")} title="Desktop"><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")} title="Tablet"><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")} title="Mobile"><Smartphone size={16}/></button></div><span>Live preview</span><span className="preview-note">Select or drag elements to edit</span></div>
-        <div className="canvas-scroll">{panelMode==="code" ? <iframe className="code-preview-frame" title="Code preview" sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(content.code||{html:"",css:"",js:""})}/> : <div className={"site-canvas "+preview} style={{background:content.background||"#fff",color:content.text||"#20231f","--site-accent":content.accent||"#b9e5a5"}}>
+        <div className="canvas-scroll">{panelMode==="code" ? <iframe className="code-preview-frame" title="Code preview" sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(content.code||{html:"",css:"",js:""},activeCodeFile)}/> : <div className={"site-canvas "+preview} style={{background:content.background||"#fff",color:content.text||"#20231f","--site-accent":content.accent||"#b9e5a5"}}>
           <nav onClick={()=>setSelectedSectionId("hero")}><b>{site.name||"Your website"}</b><div>{pageList.map(page=><a key={page.id} className={page.id===activePageId?"active-page-link":""} href="#" onClick={e=>{e.preventDefault();setActivePageId(page.id);setSelectedSectionId("hero");}}>{page.name}</a>)}<button style={{background:content.accent,color:content.text}} onClick={e=>{e.stopPropagation();setSelectedSectionId("hero");}}>{content.button||"Get started"}</button></div></nav>
           <div className={"canvas-hero "+(selectedSectionId==="hero"?"is-selected":"")} onClick={()=>setSelectedSectionId("hero")}><p className="eyebrow">WELCOME</p><h1>{content.title}</h1><p>{content.subtitle}</p><button style={{background:content.accent,color:content.text}}>{content.button||"Get started"} <ArrowRight size={16}/></button><span className="canvas-element-tag">Hero</span></div>
           {sections.map(renderSection)}
@@ -520,9 +520,9 @@ function defaultSiteFiles(code={}) {
 function codeFilesFor(code={}) {
   return code.files && Object.keys(code.files).length ? code.files : defaultSiteFiles(code);
 }
-function buildCodeDocument(code={}) {
+function buildCodeDocument(code={},previewFile="index.html") {
   const files=codeFilesFor(code);
-  const html=String(files["index.html"] ?? code.html ?? Object.entries(files).find(([name])=>name.endsWith(".html"))?.[1] ?? "");
+  const html=String(files[previewFile] ?? files["index.html"] ?? code.html ?? Object.entries(files).find(([name])=>name.endsWith(".html"))?.[1] ?? "");
   const css=String(Object.entries(files).filter(([name])=>name.endsWith(".css")).map(([,value])=>value).join("\n") || code.css || "");
   const js=String(Object.entries(files).filter(([name])=>name.endsWith(".js")).map(([,value])=>value).join("\n") || code.js || "");
   const style=css ? "<style>\n"+css+"\n</style>" : "";
