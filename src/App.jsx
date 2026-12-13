@@ -128,7 +128,13 @@ function App() {
       const slug = slugify(activeSite.slug || activeSite.name);
       const publicData = { ownerId: user.uid, name: activeSite.name, slug, content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
       await setDoc(doc(db, "publicSites", slug), publicData);
-      await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), { slug, published: true, updatedAt: serverTimestamp() });
+      await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), {
+        name: activeSite.name,
+        slug,
+        content: activeSite.content || starter,
+        published: true,
+        updatedAt: serverTimestamp()
+      });
       setActiveSite(s => ({ ...s, slug, published: true }));
       setSites(s => s.map(x => x.id === activeSite.id ? { ...x, slug, published: true } : x));
     } catch (e) { setError("Publishing failed: " + e.message); }
