@@ -170,7 +170,7 @@ function App() {
       if (existing.exists() && existing.data().ownerId !== user.uid) {
         throw new Error("That Sitee address is already in use. Choose another subdomain.");
       }
-      const publicData = { ownerId: user.uid, name: activeSite.name, slug, customDomain: (activeSite.customDomain || "").trim().toLowerCase().replace(/^https?:\\/\\//,"").replace(/\\/.*$/,""), content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
+      const publicData = { ownerId: user.uid, name: activeSite.name, slug, customDomain: (activeSite.customDomain || "").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*$/,""), content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
       await setDoc(doc(db, "publicSites", slug), publicData);
       if (publicData.customDomain) {
         await setDoc(doc(db, "publicSites", "domain-" + publicData.customDomain), {
@@ -352,7 +352,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
   const patchSection=(id,key,value)=>patch("sections",sections.map(section=>section.id===id?{...section,[key]:value}:section));
   const addSection=(type)=>patch("sections",[...sections,{id:crypto.randomUUID(),type,heading:type==="features"?"What makes us different":type==="image"?"A closer look":type==="cta"?"Ready to get started?":type==="contact"?"Let’s talk":"A little more about us",body:type==="features"?"A few reasons to choose us.":type==="image"?"Add a short caption to your image.":type==="cta"?"Tell visitors what to do next.":type==="contact"?"We’d love to hear from you.":"Add your own words here.",imageUrl:"",items:["Thoughtful approach","Made around you","Here when you need us"],button:"Get in touch",link:"#"}]);
   const moveSection=(index,direction)=>{const next=[...sections],target=index+direction;if(target<0||target>=next.length)return;[next[index],next[target]]=[next[target],next[index]];patch("sections",next);};
-  const save=()=>saveSite({name:site.name,slug:site.slug,customDomain:customDomain.trim().toLowerCase().replace(/^https?:\\/\\//,"").replace(/\\/.*$/,""),content:{...content,sections}});
+  const save=()=>saveSite({name:site.name,slug:site.slug,customDomain:customDomain.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*$/,""),content:{...content,sections}});
   const renderSection=(section)=> <section className={"builder-page-section builder-"+section.type} key={section.id} style={{borderColor:content.accent}}>
     {section.type==="image"&&section.imageUrl&&<img className="builder-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
     <div className="builder-section-inner"><p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":section.type==="cta"?"NEXT STEP":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
