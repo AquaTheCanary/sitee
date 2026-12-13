@@ -522,14 +522,19 @@ function buildCodeDocument(code={}) {
 
 function PublishedSite({site,error}) {
   if(!site)return <div className="loading-screen"><LoaderCircle className="spin"/><p>{error||"Loading website…"}</p></div>;
-  const c=site.content||starter,sections=c.sections||starter.sections;
-  if(c.renderMode==="code") return <iframe className="published-code-frame" title={site.name||"Published website"} sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(c.code||{html:"",css:"",js:""})}/>;
+  const root=site.content||starter;
+  const pages=root.pages||[];
+  const c=pages.find(page=>page.slug===site.publishedPageSlug)||pages[0]||root;
+  const sections=c.sections||starter.sections;
+  const pathMode=window.location.pathname.startsWith("/s/");
+  const pageHref=page=>page.slug?(pathMode?"/s/"+(site.slug||site.id)+"/"+page.slug:"/"+page.slug):(pathMode?"/s/"+(site.slug||site.id):"/");
+  if(c.renderMode==="code")return <iframe className="published-code-frame" title={site.name||"Published website"} sandbox="allow-scripts allow-forms allow-popups" srcDoc={buildCodeDocument(c.code||{html:"",css:"",js:""})}/>;
   return <main className="published" style={{background:c.background||"#fff",color:c.text||"#20231f","--site-accent":c.accent||"#b9e5a5"}}>
-    <nav><b>{site.name}</b><div><a href="#about">About</a><a href="#contact">Contact</a></div></nav>
+    <nav><b>{site.name}</b><div>{pages.length?pages.map(page=><a key={page.id} href={pageHref(page)}>{page.name}</a>):<><a href="#about">About</a><a href="#contact">Contact</a></>}</div></nav>
     <section className="published-hero"><p className="eyebrow">WELCOME</p><h1>{c.title}</h1><p>{c.subtitle}</p><a className="button" style={{background:c.accent,color:c.text}} href="#contact">{c.button||"Get started"} <ArrowRight size={16}/></a></section>
-    {sections.map(section=><section className={"published-content-section published-"+section.type} id={section.id} key={section.id}>
+    {sections.map(section=><section className={"published-content-section published-"+section.type} id={section.id} key={section.id} style={{background:section.background||"transparent",textAlign:section.textAlign||"left"}}>
       {section.type==="image"&&section.imageUrl&&<img className="published-section-image" src={section.imageUrl} alt={section.heading||"Website image"}/>}
-      <p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
+      <p className="eyebrow">{section.type==="contact"?"GET IN TOUCH":section.type==="features"?"WHY CHOOSE US":section.type==="stats"?"BY THE NUMBERS":section.type==="testimonial"?"A KIND WORD":section.type==="faq"?"GOOD TO KNOW":"A LITTLE MORE"}</p><h2>{section.heading}</h2><p>{section.body}</p>
       {section.type==="features"&&<div className="published-feature-items">{(section.items||[]).map((item,i)=><div key={i}><span>0{i+1}</span><b>{item}</b></div>)}</div>}
       {section.type==="stats"&&<div className="published-feature-items">{(section.items||[]).map((item,i)=><div key={i}><b className="stat-value">{item.value}</b><span>{item.label}</span></div>)}</div>}
       {section.type==="testimonial"&&<blockquote className="published-testimonial">“{section.quote||section.body}”<b>{section.author||"A happy client"}</b></blockquote>}
