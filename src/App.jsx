@@ -71,8 +71,8 @@ function App() {
   useEffect(() => {
     const path = window.location.pathname;
     const hostname = window.location.hostname.toLowerCase();
-    const isPublishedSubdomain = hostname.endsWith(".sitee.cc.cd") && hostname !== "www.sitee.cc.cd";
-    const isCustomDomain = hostname !== "sitee.cc.cd" && hostname !== "www.sitee.cc.cd" && !hostname.endsWith(".vercel.app") && !hostname.endsWith(".localhost");
+    const isPublishedSubdomain = hostname.endsWith(".my-sitee-site.cc.cd") && hostname !== "www.my-sitee-site.cc.cd";
+    const isCustomDomain = hostname !== "my-sitee-site.cc.cd" && hostname !== "www.my-sitee-site.cc.cd" && !hostname.endsWith(".vercel.app") && !hostname.endsWith(".localhost");
     if (path.startsWith("/s/") || isPublishedSubdomain || isCustomDomain) setView("published");
     else if (path === "/login") { setAuthMode("login"); setView("auth"); }
     else if (path === "/register") { setAuthMode("register"); setView("auth"); }
@@ -126,7 +126,7 @@ function App() {
       const messages = {
         "auth/popup-closed-by-user": "The sign-in window was closed before authentication completed. Please try again.",
         "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups for Sitee and try again.",
-        "auth/unauthorized-domain": "This website is not authorised in Firebase Authentication. Add sitee.cc.cd to Firebase Authentication → Settings → Authorised domains.",
+        "auth/unauthorized-domain": "This website is not authorised in Firebase Authentication. Add my-sitee-site.cc.cd to Firebase Authentication → Settings → Authorised domains.",
         "auth/operation-not-allowed": "This sign-in provider is not enabled in Firebase Authentication.",
         "auth/network-request-failed": "A network error interrupted sign-in. Check your connection and try again."
       };
@@ -203,7 +203,7 @@ function App() {
   const openPublished = async () => {
     const pathSlug = window.location.pathname.startsWith("/s/") ? window.location.pathname.split("/")[2] : "";
     const host = window.location.hostname.toLowerCase();
-    const hostSlug = host.endsWith(".sitee.cc.cd") && host !== "www.sitee.cc.cd" ? host.slice(0, -".sitee.cc.cd".length) : "";
+    const hostSlug = host.endsWith(".my-sitee-site.cc.cd") && host !== "www.my-sitee-site.cc.cd" ? host.slice(0, -".my-sitee-site.cc.cd".length) : "";
     if (!db) return;
     try {
       if (pathSlug || hostSlug) {
@@ -213,7 +213,7 @@ function App() {
         else setError("This website could not be found.");
         return;
       }
-      if (host !== "sitee.cc.cd" && host !== "www.sitee.cc.cd" && !host.endsWith(".vercel.app")) {
+      if (host !== "my-sitee-site.cc.cd" && host !== "www.my-sitee-site.cc.cd" && !host.endsWith(".vercel.app")) {
         const mapping = await getDoc(doc(db, "publicSites", "domain-" + host));
         if (mapping.exists()) {
           const mappedSlug = mapping.data().slug;
@@ -374,7 +374,7 @@ function Editor({site,setSite,saveSite,publishSite,busy,saved,error,preview,setP
           {section.type==="features"&&(section.items||[]).map((item,i)=><div key={i}><label>Feature {i+1}</label><input value={item} onChange={e=>patchSection(section.id,"items",section.items.map((x,n)=>n===i?e.target.value:x))}/></div>)}
           {(section.type==="cta"||section.type==="contact")&&<><label>Button label</label><input value={section.button||""} onChange={e=>patchSection(section.id,"button",e.target.value)}/>{section.type==="cta"&&<><label>Button link</label><input value={section.link||""} onChange={e=>patchSection(section.id,"link",e.target.value)}/></>}</>}
         </div>)}
-        <div className="panel-divider"/><p className="eyebrow">PUBLISHING</p><label>Website address</label><div className="slug-field"><span>/s/</span><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/></div><p className="hint">Your public page: https://{site.slug||"yourname"}.sitee.cc.cd</p><div className="panel-divider"/><p className="eyebrow">CUSTOM DOMAIN</p><label>Connect a domain you own</label><input value={customDomain} onChange={e=>setCustomDomain(e.target.value)} placeholder="www.example.com"/><p className="hint">Save this domain, then point its DNS CNAME to cname.vercel-dns.com and add it to the Sitee project. It will work after verification.</p>{error&&<p className="error">{error}</p>}
+        <div className="panel-divider"/><p className="eyebrow">PUBLISHING</p><label>Website address</label><div className="slug-field"><span>/s/</span><input value={site.slug||""} onChange={e=>setSite(s=>({...s,slug:slugify(e.target.value)}))}/></div><p className="hint">Your public page: https://{site.slug||"yourname"}.my-sitee-site.cc.cd</p><div className="panel-divider"/><p className="eyebrow">CUSTOM DOMAIN</p><label>Connect a domain you own</label><input value={customDomain} onChange={e=>setCustomDomain(e.target.value)} placeholder="www.example.com"/><p className="hint">Save this domain, then point its DNS CNAME to cname.vercel-dns.com and add it to the Sitee project. It will work after verification.</p>{error&&<p className="error">{error}</p>}
         </>}
       </aside>
       <section className="canvas-area"><div className="canvas-toolbar"><div className="builder-mode-switch"><button className={panelMode==="visual"?"active":""} onClick={()=>setPanelMode("visual")}>Visual builder</button><button className={panelMode==="code"?"active":""} onClick={()=>setPanelMode("code")}>Code</button></div><div className="device-switch"><button className={preview==="desktop"?"active":""} onClick={()=>setPreview("desktop")} title="Desktop"><Monitor size={16}/></button><button className={preview==="tablet"?"active":""} onClick={()=>setPreview("tablet")} title="Tablet"><Tablet size={16}/></button><button className={preview==="mobile"?"active":""} onClick={()=>setPreview("mobile")} title="Mobile"><Smartphone size={16}/></button></div><span>Live page preview</span><span className="preview-note">Updates as you edit</span></div>
