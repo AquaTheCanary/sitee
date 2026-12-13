@@ -144,6 +144,7 @@ function App() {
   const createSite = async () => {
     if (busy) return;
     setError("");
+    setBusy(true);
     try {
       await authReadyPromise;
       const currentUser = auth?.currentUser || user;
@@ -156,7 +157,6 @@ function App() {
         window.history.pushState({}, "", "/login");
         throw new Error("Please sign in before creating a website.");
       }
-      setBusy(true);
       const data = {
         name: "Untitled website",
         slug: slugify("untitled-" + Math.random().toString(36).slice(2, 7)),
