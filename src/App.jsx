@@ -165,9 +165,9 @@ function App() {
 
   return (
     <div className="app-shell">
-      <div className="ownership"><span className="mini-mark">s</span> Sitee is a product by <b>Convex</b><span className="ownership-dot">✳</span></div>
+      <div className="ownership"><span className="mini-mark">s</span> Sitee is owned and operated by <b>Convex, LLC</b><span className="ownership-dot">✳</span></div>
       <header className="topbar">
-        <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-mark">s</span><span>sitee</span></button>
+        <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-mark">s</span><span>Sitee</span></button>
         {view === "home" ? <nav className="public-nav"><a href="#features">Features</a><a href="#responsive">Responsive</a><button className="text-button" onClick={() => {setAuthMode("login");go("auth");}}>Sign in <ArrowRight size={15}/></button><button className="button button-dark small" onClick={() => {setAuthMode("register");go("auth");}}>Get started <ArrowRight size={15}/></button></nav> :
         user ? <div className="user-nav"><span className="avatar">{(user.displayName || user.email || "S")[0].toUpperCase()}</span><span className="user-email">{user.displayName || user.email}</span><button className="icon-button" title="Sign out" onClick={() => signOut(auth)}><LogOut size={18}/></button></div> :
         <button className="text-button" onClick={() => go("home")}>Back to site</button>}
@@ -258,7 +258,6 @@ function Landing({go,setAuthMode}) {
         <div className="design-device phone-device"><div className="phone-notch"/><div className="design-device-content"><b>Made for<br/>your ideas.</b><span/></div></div>
       </div>
     </section>
-    <footer className="footer"><span>© {new Date().getFullYear()} Sitee</span><span>Made for ideas that deserve a home.</span><b>by Convex ✳</b></footer>
   </main>;
 }
 
