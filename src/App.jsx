@@ -136,7 +136,9 @@ function App() {
   }, [user]);
 
   useEffect(() => {
-    if (view === "dashboard" && !user && authReady && firebaseConfigured) setView("auth");
+    if ((view === "dashboard" || view === "settings") && !user && authReady && firebaseConfigured) {
+      setAuthMode("login");setView("auth");window.history.replaceState({}, "", "/login");
+    }
   }, [view, user, authReady]);
 
   const go = (next) => {
