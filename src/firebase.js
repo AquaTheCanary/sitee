@@ -2,21 +2,24 @@ import { initializeApp } from "firebase/app";
 import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, GithubAuthProvider, OAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+// Sitee's dedicated Firebase web app. These values are public client configuration;
+// Firebase Security Rules and Authentication providers protect user data.
 const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "convexllc-invisible.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "convexllc-invisible",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "convexllc-invisible.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "346324382745",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:346324382745:web:db14d8a8f91609093ca688"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyD0tib92Is4iLfYCFHim6EnPKCOcS9f3_Y",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "convexllc-sitee.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "convexllc-sitee",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "convexllc-sitee.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "747098033028",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:747098033028:web:d9e6cb0a552c0023af6bd1",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-DYN0CVHEZ0"
 };
 
-const configured = Boolean(config.apiKey);
-const app = configured ? initializeApp(config) : null;
-export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-export const firebaseConfigured = configured;
+const app = initializeApp(config);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const firebaseConfigured = true;
 export const googleProvider = new GoogleAuthProvider();
 export const githubProvider = new GithubAuthProvider();
 export const microsoftProvider = new OAuthProvider("microsoft.com");
-if (auth) setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+setPersistence(auth, browserLocalPersistence).catch(console.error);
