@@ -7,14 +7,15 @@ import {
   addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc,
   serverTimestamp, query, orderBy
 } from "firebase/firestore";
+import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   ArrowRight, ArrowLeft, Plus, Globe2, LayoutTemplate, Search, Settings,
   LogOut, MoreHorizontal, Monitor, Smartphone, Tablet, Eye, ExternalLink,
   Save, Check, X, Type, Image as ImageIcon, Square, MousePointer2,
-  Palette, Trash2, Copy, ChevronDown, Sparkles, Menu, LoaderCircle
+  Palette, Trash2, Copy, ChevronDown, Sparkles, Menu, LoaderCircle, UserRound, Camera, AtSign, Link as LinkIcon
 } from "lucide-react";
 import {
-  auth, db, firebaseConfigured, authReadyPromise, googleProvider, githubProvider, microsoftProvider
+  auth, db, storage, firebaseConfigured, authReadyPromise, googleProvider, githubProvider, microsoftProvider
 } from "./firebase";
 
 const starter = {
@@ -49,6 +50,8 @@ function App() {
   const [preview, setPreview] = useState("desktop");
   const [saved, setSaved] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
+  const [profile,setProfile]=useState({displayName:"",username:"",bio:"",website:"",photoURL:""});
+  const [profileMessage,setProfileMessage]=useState("");
 
   useEffect(() => {
     if (!auth) { setAuthReady(true); return; }
@@ -83,9 +86,45 @@ function App() {
     else if (path === "/privacy") setView("privacy");
     else if (path === "/terms") setView("terms");
     else if (path === "/dashboard") setView("dashboard");
+    else if (path === "/settings") setView("settings");
     else if (path === "/editor") setView("editor");
     else if (path.startsWith("/s/") || isPublishedSubdomain || isCustomDomain) setView("published");
   }, []);
+
+  useEffect(() => {
+    if(!user){setProfile({displayName:"",username:"",bio:"",website:"",photoURL:""});return;}
+    setProfile(p=>({...p,displayName:user.displayName||"",photoURL:user.photoURL||""}));
+    getDoc(doc(db,"users",user.uid)).then(snap=>{
+      const data=snap.exists()?snap.data():{};
+      setProfile(p=>({...p,displayName:data.displayName||user.displayName||"",username:data.username||"",bio:data.bio||"",website:data.website||"",photoURL:data.photoURL||user.photoURL||""}));
+    }).catch(e=>console.warn("Could not load Sitee profile:",e));
+  },[user]);
+
+  const saveProfile=async()=>{
+    if(!user||!db)return;
+    setBusy(true);setError("");setProfileMessage("");
+    try{
+      const clean={displayName:profile.displayName.trim(),username:profile.username.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),bio:profile.bio.trim(),website:profile.website.trim(),photoURL:profile.photoURL.trim()};
+      await updateProfile(auth.currentUser,{displayName:clean.displayName,photoURL:clean.photoURL||null});
+      await setDoc(doc(db,"users",user.uid),{...clean,email:user.email||"",updatedAt:serverTimestamp()},{merge:true});
+      setUser({...auth.currentUser});setProfile(clean);setProfileMessage("Your profile has been saved.");
+    }catch(e){setError("Couldn't save your profile: "+e.message);}
+    finally{setBusy(false);}
+  };
+
+  const uploadAvatar=async(file)=>{
+    if(!file||!user)return;
+    if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}
+    if(file.size>5*1024*1024){setError("Profile pictures must be 5 MB or smaller.");return;}
+    if(!storage){setError("Profile picture storage isn't configured. You can still add an image URL.");return;}
+    setBusy(true);setError("");setProfileMessage("");
+    try{
+      const target=storageRef(storage,"profilePictures/"+user.uid+"/avatar-"+Date.now());
+      await uploadBytes(target,file,{contentType:file.type});
+      const photoURL=await getDownloadURL(target);setProfile(p=>({...p,photoURL}));
+    }catch(e){setError("Couldn't upload profile picture: "+e.message);}
+    finally{setBusy(false);}
+  };
 
   useEffect(() => {
     if (!user || !db) { setSites([]); return; }
@@ -102,7 +141,7 @@ function App() {
 
   const go = (next) => {
     setView(next);
-    const paths = { home: "/", auth: authMode === "register" ? "/register" : "/login", dashboard: "/dashboard", editor: "/editor", privacy: "/privacy", terms: "/terms" };
+    const paths = { home: "/", auth: authMode === "register" ? "/register" : "/login", dashboard: "/dashboard", settings: "/settings", editor: "/editor", privacy: "/privacy", terms: "/terms" };
     if (paths[next]) window.history.pushState({}, "", paths[next]);
     window.scrollTo(0, 0);
   };
@@ -273,7 +312,7 @@ function App() {
       <header className="topbar">
         <button className="brand" onClick={() => go(user ? "dashboard" : "home")}><span className="brand-logo-wrap"><img src="/sitee-logo.svg" alt="" /></span><span>Sitee</span></button>
         {view === "home" ? <nav className="public-nav sitee-public-nav"><button className="sitee-nav-register" onClick={() => {setAuthMode("register");go("auth");}}>Register</button><button className="sitee-nav-signin" onClick={() => {setAuthMode("login");go("auth");}}>Sign in</button></nav> :
-        user ? <div className="user-nav"><span className="avatar">{(user.displayName || user.email || "S")[0].toUpperCase()}</span><span className="user-email">{user.displayName || user.email}</span><button className="icon-button" title="Sign out" onClick={() => signOut(auth)}><LogOut size={18}/></button></div> :
+        user ? <div className="user-nav"><button className="settings-nav-button" onClick={()=>go("settings")}><Settings size={16}/> Settings</button>{profile.photoURL?<img className="avatar avatar-image" src={profile.photoURL} alt="Profile"/>:<span className="avatar">{(user.displayName || user.email || "S")[0].toUpperCase()}</span>}<span className="user-email">{user.displayName || user.email}</span><button className="icon-button" title="Sign out" onClick={() => signOut(auth)}><LogOut size={18}/></button></div> :
         <button className="text-button" onClick={() => go("home")}>Back to site</button>}
         <button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)}><Menu/></button>
       </header>
@@ -301,6 +340,26 @@ function App() {
         {error && <p className="error">{error}</p>}
         {sites.filter(s=>s.name?.toLowerCase().includes(search.toLowerCase())).length ? <div className="site-grid">{sites.filter(s=>s.name?.toLowerCase().includes(search.toLowerCase())).map(site=><article className="site-card" key={site.id}><button className="site-thumb" onClick={()=>editSite(site)}><div className="thumb-browser"><i/><i/><i/></div><div className="thumb-content"><b>{site.content?.title || "Your next big idea starts here."}</b><span>{site.content?.subtitle || "A beautiful website, made entirely yours."}</span><em/></div></button><div className="site-card-meta"><div><b>{site.name}</b><span>{site.published ? "Published" : "Draft"} · Edited recently</span></div><button className="icon-button" onClick={()=>removeSite(site)} title="Delete website"><MoreHorizontal/></button></div></article>)}</div> :
         <div className="empty-state"><div className="empty-illustration"><LayoutTemplate size={36}/><Sparkles size={20}/></div><h2>Your first website is waiting.</h2><p>Start with a blank canvas and make it yours.</p><button className="button button-dark" onClick={createSite}><Plus size={18}/> Create your first website</button></div>}
+      </main>}
+      {view === "settings" && <main className="settings-page">
+        <div className="settings-heading"><div><p className="eyebrow">ACCOUNT</p><h1>Settings</h1><p className="muted">Manage your Sitee profile and account details.</p></div><button className="button button-light" onClick={()=>go("dashboard")}><ArrowLeft size={15}/> Dashboard</button></div>
+        <div className="settings-layout">
+          <aside className="settings-nav"><div className="settings-nav-item active"><UserRound size={17}/> Profile</div><div className="settings-nav-item"><Settings size={17}/> Account</div></aside>
+          <section className="settings-card">
+            <div className="settings-card-heading"><div><h2>Public profile</h2><p>Choose how people see you across Sitee.</p></div></div>
+            <div className="profile-picture-row"><div className="profile-picture">{profile.photoURL?<img src={profile.photoURL} alt="Profile preview"/>:<span>{(profile.displayName||user?.email||"S").slice(0,1).toUpperCase()}</span>}</div><div><b>Profile picture</b><p>JPG, PNG, GIF or WebP. Maximum 5 MB.</p><label className="button button-light upload-avatar-button"><Camera size={15}/> Upload photo<input type="file" accept="image/*" onChange={e=>uploadAvatar(e.target.files?.[0])} disabled={busy}/></label></div></div>
+            <div className="settings-fields">
+              <label>Display name<input value={profile.displayName} onChange={e=>setProfile(p=>({...p,displayName:e.target.value}))} placeholder="Your name"/></label>
+              <label>Username<div className="settings-input-icon"><AtSign size={15}/><input value={profile.username} onChange={e=>setProfile(p=>({...p,username:e.target.value.replace(/[^a-zA-Z0-9_]/g,"")}))} placeholder="yourusername"/></div><small>Letters, numbers and underscores. Stored on your profile.</small></label>
+              <label>Bio<textarea value={profile.bio} onChange={e=>setProfile(p=>({...p,bio:e.target.value}))} placeholder="A little about you…" maxLength={160}/><small>{profile.bio.length}/160</small></label>
+              <label>Website<div className="settings-input-icon"><LinkIcon size={15}/><input value={profile.website} onChange={e=>setProfile(p=>({...p,website:e.target.value}))} placeholder="https://yourwebsite.com"/></div></label>
+              <label>Profile image URL<input value={profile.photoURL} onChange={e=>setProfile(p=>({...p,photoURL:e.target.value}))} placeholder="https://…"/></label>
+            </div>
+            <div className="settings-save-row">{profileMessage&&<span className="settings-success"><Check size={14}/>{profileMessage}</span>}<button className="button button-dark" onClick={saveProfile} disabled={busy}>{busy?"Saving…":"Save profile"} <ArrowRight size={15}/></button></div>
+          </section>
+          <section className="settings-card account-details-card"><div className="settings-card-heading"><div><h2>Account details</h2><p>Your sign-in information.</p></div></div><label>Email address<input value={user?.email||""} readOnly/></label><p className="settings-note">To change your sign-in email, use your authentication provider's account settings.</p><button className="settings-signout" onClick={()=>signOut(auth)}><LogOut size={15}/> Sign out of Sitee</button></section>
+        </div>
+        {error&&<p className="error">{error}</p>}
       </main>}
       {view === "editor" && activeSite && <Editor site={activeSite} setSite={setActiveSite} saveSite={saveSite} publishSite={publishSite} busy={busy} saved={saved} error={error} preview={preview} setPreview={setPreview} go={go}/>}
       {view === "editor" && !activeSite && <div className="empty-state"><h2>Choose a website to edit</h2><button className="button button-dark" onClick={()=>go("dashboard")}>Back to dashboard</button></div>}
