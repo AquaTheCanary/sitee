@@ -392,3 +392,12 @@
 .legal-footer-links button{border:0;background:none;padding:0;color:inherit;font:inherit;font-size:11px;cursor:pointer}
 .legal-footer-links button:hover{text-decoration:underline}
 @media(max-width:760px){.legal-page{padding:38px 0 70px}.legal-page>.back-link{margin-bottom:35px}.legal-footer-links{order:4;width:100%;justify-content:center}}
+
+/* Code builder and isolated published-page preview */
+.builder-mode-switch{display:flex;gap:4px;background:#ecefe9;padding:4px;border-radius:10px}
+.builder-mode-switch button{padding:8px 12px;border-radius:7px;background:transparent;font-size:11px;font-weight:700;color:#62675f}
+.builder-mode-switch button.active{background:#fff;color:#20231f;box-shadow:0 1px 4px #20231f18}
+.code-input{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace!important;font-size:12px!important;line-height:1.55;min-height:145px;white-space:pre;tab-size:2}
+.code-preview-frame{width:100%;height:100%;min-height:700px;border:0;border-radius:14px;background:#fff}
+.published-code-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:760px){.canvas-toolbar{flex-wrap:wrap;height:auto;min-height:58px;padding:8px}.builder-mode-switch button{padding:7px 9px}}
