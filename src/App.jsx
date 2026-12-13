@@ -5,7 +5,7 @@ import {
 } from "firebase/auth";
 import {
   addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc,
-  serverTimestamp, query, orderBy, where
+  serverTimestamp, query, orderBy
 } from "firebase/firestore";
 import {
   ArrowRight, ArrowLeft, Plus, Globe2, LayoutTemplate, Search, Settings,
@@ -168,6 +168,12 @@ function App() {
       const slug = slugify(activeSite.slug || activeSite.name);
       const publicData = { ownerId: user.uid, name: activeSite.name, slug, customDomain: (activeSite.customDomain || "").trim().toLowerCase(), content: activeSite.content || starter, published: true, updatedAt: serverTimestamp() };
       await setDoc(doc(db, "publicSites", slug), publicData);
+      if (publicData.customDomain) {
+        await setDoc(doc(db, "publicSites", "domain-" + publicData.customDomain), {
+          ownerId: user.uid, slug, customDomain: publicData.customDomain,
+          published: true, updatedAt: serverTimestamp()
+        });
+      }
       await updateDoc(doc(db, "users", user.uid, "sites", activeSite.id), {
         name: activeSite.name,
         slug,
@@ -185,6 +191,7 @@ function App() {
     if (!user || !db || !confirm("Delete this website permanently?")) return;
     await deleteDoc(doc(db, "users", user.uid, "sites", site.id));
     if (site.slug) await deleteDoc(doc(db, "publicSites", site.slug)).catch(() => {});
+    if (site.customDomain) await deleteDoc(doc(db, "publicSites", "domain-" + site.customDomain)).catch(() => {});
     setSites(s => s.filter(x => x.id !== site.id));
   };
 
@@ -203,11 +210,14 @@ function App() {
         return;
       }
       if (host !== "sitee.cc.cd" && host !== "www.sitee.cc.cd" && !host.endsWith(".vercel.app")) {
-        const matches = await getDocs(query(collection(db, "publicSites"), where("customDomain", "==", host)));
-        if (!matches.empty) {
-          const match = matches.docs[0];
-          setActiveSite({ id: match.id, ...match.data() });
-          return;
+        const mapping = await getDoc(doc(db, "publicSites", "domain-" + host));
+        if (mapping.exists()) {
+          const mappedSlug = mapping.data().slug;
+          const site = await getDoc(doc(db, "publicSites", mappedSlug));
+          if (site.exists()) {
+            setActiveSite({ id: site.id, ...site.data() });
+            return;
+          }
         }
       }
       setError("This website address is not configured yet.");
