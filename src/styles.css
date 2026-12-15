@@ -538,3 +538,19 @@
 .settings-note{font-size:10px;color:#8b9487;line-height:1.6}
 .settings-signout{display:inline-flex;align-items:center;gap:8px;margin-top:13px;border:1px solid #e6e9e3;background:#fff;border-radius:8px;padding:9px 12px;color:#7c4945;font-size:11px}
 @media(max-width:720px){.settings-page{width:calc(100% - 30px);padding:35px 0 65px}.settings-layout{grid-template-columns:1fr}.settings-nav{flex-direction:row}.account-details-card{grid-column:1}.settings-card{padding:19px}.settings-fields{grid-template-columns:1fr}.settings-fields>label:nth-child(3){grid-column:auto}.settings-heading{align-items:flex-start;gap:12px}.user-email{display:none}}
+
+
+/* CONVEX DESIGN LANGUAGE · Sitee */
+:root{font-family:'DM Sans','Figtree',sans-serif;color:#1d2946;background:#f1f5ff;--sitee-ink:#1d2946;--sitee-muted:#66748f;--sitee-line:#dce5f3;--sitee-blue:#5277e8;--sitee-mint:#78d5c1}
+body,.app-shell{background:radial-gradient(ellipse at 5% 0%,#e1eaff 0,transparent 34%),radial-gradient(ellipse at 95% 10%,#dcf8f0 0,transparent 30%),#f4f7ff!important;color:#1d2946!important}
+.topbar{background:rgba(248,250,255,.86)!important;backdrop-filter:blur(22px);border-bottom:1px solid #e0e7f3}
+.brand-mark,.auth-symbol{background:linear-gradient(135deg,#5a7eeb,#73d5c2)!important;color:#fff!important;box-shadow:0 9px 24px #5b7de936}
+.button-dark,.button-primary,.btn-primary{background:linear-gradient(115deg,#5277e8,#765fe8)!important;color:#fff!important;border:1px solid #5277e8!important;box-shadow:0 9px 22px #5277e82b!important;border-radius:13px!important}
+.button-light{background:#e4f4f2!important;color:#285b64!important;border:1px solid #d0ebe6!important}
+.hero{background:radial-gradient(ellipse at 88% 20%,#d8f7ef 0,transparent 34%),linear-gradient(125deg,#edf2ff,#f8faff 62%,#e9edff)!important;border-radius:0 0 34px 34px!important}
+.hero h1,.dash-heading h1{color:#1d2946!important}.hero h1 em,.gradient{background:linear-gradient(100deg,#5277e8,#8563ed 55%,#42bcae)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.panel,.auth-card,.settings-card,.editor-panel,.preview-panel,.site-card{border:1px solid #dce5f3!important;border-radius:19px!important;box-shadow:0 12px 34px #405a9b0d!important}
+.card,.settings-card{background:linear-gradient(145deg,#fff,#f8faff)!important}
+input,textarea,select{border:1px solid #d6e0f0!important;border-radius:11px!important;background:#fff!important}
+.public-nav a:hover,.user-nav a:hover{color:#5277e8!important}
+:focus-visible{outline:3px solid #6386ed55!important;outline-offset:3px}
