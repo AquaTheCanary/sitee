@@ -640,3 +640,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:900px){.sitee-hero{grid-template-columns:1fr!important;min-height:0!important}.sitee-hero-copy{max-width:620px!important}.sitee-builder-preview{width:min(100%,560px)!important;justify-self:start!important}.sitee-steps-section{grid-template-columns:1fr!important;gap:32px!important}}
 @media(max-width:640px){.sitee-hero{padding:48px 22px 54px!important}.sitee-hero-copy h1{font-size:clamp(38px,11vw,54px)!important}.sitee-feature-grid{grid-template-columns:1fr!important}.sitee-feature-card{min-height:210px!important}.sitee-final-cta{margin:18px 12px!important;border-radius:20px!important}.editor-workspace{grid-template-columns:1fr!important}.editor-sidebar{border-right:0!important;border-bottom:1px solid #dce5f3!important}.canvas-area{padding:14px!important}.canvas-scroll{padding:12px!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Sitee details: make every secondary route follow the same visual grammar */
+.sitee-intro-section{background:linear-gradient(135deg,#e8f6f2,#eef2ff)!important}
+.sitee-intro-grid h2{color:#263b69!important}.sitee-intro-grid h2 span{color:#6c65d9!important}
+.sitee-intro-grid p,.sitee-section-heading>p,.sitee-steps-copy>p{color:#687694!important}
+.sitee-section-heading h2,.sitee-steps-copy h2{color:#243455!important}
+.sitee-section-heading h2 span,.sitee-steps-copy h2 span{color:#6b72d8!important}
+.sitee-steps-list>div,.sitee-steps-list>div:first-child{border-color:#dce5f3!important}
+.sitee-steps-list>div>b{color:#5a78df!important}.sitee-steps-list strong{color:#263451!important}.sitee-steps-list small{color:#74809a!important}
+.builder-preview-top>b{background:linear-gradient(110deg,#5277e8,#67cbb8)!important}
+.hero-decoration .sitee-glyph i{background:linear-gradient(135deg,#6c82ed,#78d5c1)!important}
+.auth-wrap{background:radial-gradient(ellipse at 10% 0%,#e1eaff 0,transparent 38%),#f4f7ff!important}
+.auth-card{background:radial-gradient(ellipse at 100% 0%,#e1eaff 0,transparent 48%),#fff!important;border-color:#dce5f3!important;border-radius:22px!important;box-shadow:0 22px 65px #405a9b16!important}
+.auth-card h1{color:#1d2946!important}.auth-card .muted{color:#687694!important}
+.dashboard{color:#1d2946!important}.dash-heading h1{color:#1d2946!important}
+.searchbox{border-color:#dce5f3!important;border-radius:12px!important;background:#fff!important}
+.site-card-meta b{color:#263451!important}
